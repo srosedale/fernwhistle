@@ -11,16 +11,16 @@ vec4 at(vec2 p){return texture2D(t,clamp(p,vec2(.5),res-.5)/res);}
 vec3 on(vec4 c){return c.rgb+paper*(1.-c.a);}
 float gap(vec4 a,vec4 b){return max(length(on(a)-on(b)),smoothstep(.35,.8,abs(a.a-b.a)));}
 void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),w=p/s+org;
-  vec2 d=(vec2(n(w*.05+3.),n(w*.05+91.))-.5)*3.+(vec2(n(w*.19+17.),n(w*.19+57.))-.5)*1.7;p+=d*s;
-  vec4 c=at(p);float r=max(.6*s,.6);
+  vec2 d=(vec2(n(w*.05+3.),n(w*.05+91.))-.5)*1.6+(vec2(n(w*.19+17.),n(w*.19+57.))-.5)*.8;p+=d*s;
+  vec4 c=at(p);float r=max(.45*s,.5);
   float ink=max(gap(at(p-vec2(r,0)),at(p+vec2(r,0))),gap(at(p-vec2(0,r)),at(p+vec2(0,r))));
   float pool=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;pool+=min(1.,gap(c,at(p+vec2(cos(a),sin(a))*3.4*s))*1.6);}pool/=8.;
-  float line=smoothstep(.15,.4,ink)*(.62+.6*n(w*.33+7.));
+  float line=smoothstep(.15,.4,ink)*(.5+.35*n(w*.33+7.));
   float b=n(w*.021)*.5+n(w*.055+40.)*.32+n(w*.14+9.)*.18,ridge=1.-smoothstep(0.,.022,abs(b-.52));
-  float dens=.84+(b-.5)*mix(.75,1.05,land)+pool*.42+ridge*.07;
+  float dens=.96+(b-.5)*mix(.34,.42,land)+pool*.2+ridge*.02;
   vec3 col=c.a>.003?c.rgb/c.a:vec3(0.);
-  float lum=dot(col,vec3(.3,.59,.11));if(dens<1.)dens=mix(1.,dens,smoothstep(.12,.62,lum)*.92+.08);col=paper-(paper-col)*dens;col*=1.-pool*.1;col*=.955+.07*n(w*1.7)+.03*(n(w*.7)-.5);col=clamp(col,0.,1.);
-  vec3 pen=min(vec3(.3,.25,.275),col*.5);float a=max(c.a,line*step(.02,ink)*.85);
+  float lum=dot(col,vec3(.3,.59,.11));if(dens<1.)dens=mix(1.,dens,smoothstep(.12,.62,lum)*.92+.08);col=paper-(paper-col)*dens;col*=1.-pool*.05;col*=.98+.03*n(w*1.7)+.012*(n(w*.7)-.5);col=clamp(col,0.,1.);
+  vec3 pen=min(vec3(.38,.32,.34),col*.58);float a=max(c.a,line*step(.02,ink)*.85);
   col=mix(col,pen,clamp(line,0.,1.)*.86);if(c.a<.02)col=pen;gl_FragColor=vec4(col*a,a);}`;
   function start(){gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return;
     const make=(k,src)=>{const q=gl.createShader(k);gl.shaderSource(q,src);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(q));return q};
