@@ -224,7 +224,7 @@ const LAND = [
 ];
 // People who look after bought land. Paid once, then one petal from each bloom.
 const HANDS = [
-  {id:'tansy', name:'Tansy', x:22.9, y:43.5, petals:300, lands:['field','acre','glass'], place:'the three fields south of the meadow', hat:'#e08a1e', coat:'#8fb7e8', skin:'#8a5a3c', hair:'#2f1c22'},
+  {id:'tansy', name:'Tansy', x:22.9, y:43.5, petals:300, lands:['field','acre','glass'], place:'the three fields south of Humming Meadow', hat:'#e08a1e', coat:'#8fb7e8', skin:'#8a5a3c', hair:'#2f1c22'},
   {id:'kit',   name:'Kit',   x:47,   y:41.8, petals:200, lands:['shore'], place:'Seaview Field', hat:'#2f8f9d', coat:'#ffd0a8', skin:'#f0c39a', hair:'#b5532f'}
 ];
 const HAND = {walk:4.2, work:.4};                     // tiles per second, seconds per bed
