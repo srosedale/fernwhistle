@@ -145,11 +145,14 @@ const KEEN = {
 };
 // How hard the lift is in the relaxed setting. Widths are fractions of the bar; speed is bar lengths per second.
 const LIFT = {
-  green: [.10,.15,.21,.27],   // width of the green at trust 0, 1, 2, 3
+  green: [.04,.10,.18,.27],   // width of the green at trust 0, 1, 2, 3
   size:  [0,1,.86,.72],       // narrower for common, uncommon, rare
   speed: [0,.85,1.05,1.25],   // faster for common, uncommon, rare
-  trowel:.07                  // extra width from the golden trowel
+  trowel:.07                  // extra width from the golden trowel, at full trust
 };
+// Trust matters in both settings: a wary plant has to be pulled more times in a row, moves faster and
+// takes a miss badly. One that trusts you completely brings a friend along. Lists run trust 0, 1, 2, 3.
+const WARY = { pulls:[2,1,0,0], rush:[1.5,1.2,1,1], miss:[1,0,0,0], friends:1 };
 // Gophers only come while you are playing. Times are in seconds.
 const GOPHER = {
   first:20, every:[100,170],  // wait before the first visit, then between visits (doubled by the scarecrow)
