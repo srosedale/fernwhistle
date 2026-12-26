@@ -11,15 +11,31 @@ const AREAS = {
   garden: {name:'Grown in your garden', max:0}
 };
 
-// The four kinds of care. A shy plant always gives a clue about which one it wants.
+// What each plant cannot resist. Tossing one once per meeting makes it look away; its favourite holds it for longer.
 const CARE = {
-  water:{name:'Water',  did:'You pour a slow trickle of water.', clues:['Its leaves are crisp at the edges.','It keeps glancing at your watering can.','The soil around it is pale and cracked.']},
-  shade:{name:'Shade',  did:'You tip your hat to block the sun.', clues:['It squints up at the bright sky.','It is trying to hide under its own leaf.','It fans itself with a petal.']},
-  hum:  {name:'Hum',    did:'You hum a little tune.', clues:['It is trembling at every sound.','It sways as if waiting for music.','It looks lonely out here.']},
-  feed: {name:'Compost',did:'You sprinkle some rich compost.', clues:['Its stem gives a tiny rumble.','It is sniffing at your compost pouch.','Its roots are rummaging for a snack.']}
+  water:{name:'Water',  toss:'a splash of water'},
+  shade:{name:'Shade',  toss:'a big, cool leaf'},
+  hum:  {name:'Hum',    toss:'a little brass bell'},
+  feed: {name:'Compost',toss:'a pinch of compost'}
+};
+// How each kind keeps watch while you sneak up on it. Seconds: away = back turned, warn = the rustle before
+// it turns, look = how long it stares. fake = chance that a rustle comes to nothing.
+const HABITS = {
+  dreamy:{name:'Dreamy', away:[1.7,3.2], warn:.7,  look:[.9,1.4],  fake:0,  tip:'It drifts off for a while, and rustles before it turns.'},
+  shy:   {name:'Shy',    away:[1.2,2.2], warn:.78, look:[.5,.9],   fake:0,  tip:'It looks round often, but never for long.'},
+  sleepy:{name:'Sleepy', away:[2.4,4.4], warn:.42, look:[1.3,2],   fake:0,  tip:'It looks round rarely, but wakes with a start and stares.'},
+  nosy:  {name:'Nosy',   away:[1.2,2.4], warn:.6,  look:[.8,1.3],  fake:.4, tip:'It rustles a lot, and does not always turn round.'}
+};
+const HABIT_OF = {dandelo:'nosy',pipdaisy:'dreamy',cloverly:'nosy',sunnybun:'dreamy',poppet:'sleepy',tuliptoe:'shy',buttoncap:'dreamy',fernling:'sleepy',brambury:'shy',lilypuff:'dreamy',chompsy:'nosy',cattalina:'sleepy',glimmercap:'shy',quartzel:'dreamy',moonbell:'shy',nodwink:'sleepy',puddlewink:'dreamy',wickley:'nosy',dunella:'nosy',thriftle:'shy',rollo:'nosy',anemily:'dreamy',kelpin:'dreamy',pearlpod:'shy',windlass:'dreamy',heatherby:'nosy',beaconbloom:'shy'};
+// Sneaking. pace = how much of the way you cover each second; caught = how far it backs off when it sees you
+// move; grace = seconds you have to freeze once it has turned; rush = shorter warnings by rarity.
+const SNEAK = {
+  easy:{patience:4, pace:.17, caught:.16, grace:.2,  warn:.62, rush:[0,1,.92,.85]},
+  keen:{patience:4, pace:.15, caught:.28, grace:.12, warn:.52,  rush:[0,1,.88,.78]},
+  miss:.2, treat:1.8, favourite:3.2, head:.34   // step back after a missed lift, seconds a treat buys, head start with a calm companion
 };
 
-// form = how it is drawn (see art.js). rare: 1 common, 2 uncommon, 3 rare. fav = care that counts double.
+// form = how it is drawn (see art.js). rare: 1 common, 2 uncommon, 3 rare. fav = the treat it loves.
 const PLANTS = [
   {id:'dandelo',pal:'calm',   name:'Dandelo',    area:'lanes', rare:1,fav:'hum',  form:'mane',  a:'#ffc93c',b:'#ff9f1c',c:'#fff0b3',l:'#4f9d4a',note:'Thinks its fluff is a mane. Roars in a whisper.'},
   {id:'pipdaisy',pal:'calm',  name:'Pip Daisy',  area:'lanes', rare:1,fav:'water',form:'daisy', a:'#ffffff',b:'#ffd9e6',c:'#ffd23f',l:'#5aa84f',note:'Turns to face whoever is telling the best story.'},
@@ -123,17 +139,9 @@ const FOLK = [
 
 const GROW = 30;          // seconds per growth stage when watered; half speed when dry
 const WATER_FOR = 60;     // seconds a watering lasts
-// Harder-to-read clues, used in the challenging setting.
-const SUBTLE = {
-  water:['One leaf crackles as it moves.','It is licking the dew off its own petal.','It leans toward the sound of a distant puddle.','It pats the ground and sighs.'],
-  shade:['Its colours look a little washed out.','It keeps shuffling to where your shadow falls.','It has turned its back to the south.','Its petals are curling in at the tips, one by one.'],
-  hum:  ['It goes very still each time a bird sings.','It is tapping one root, slightly out of time.','It keeps looking over your shoulder for someone else.','It whispers something, then waits for an answer.'],
-  feed: ['It is eyeing a fallen leaf with great interest.','Its stem looks thin and a little pale.','It nudges a worm closer.','It gives your pocket a long, hopeful look.']
-};
 // The challenging setting. Lists by rarity run: unused, common, uncommon, rare.
 const KEEN = {
-  patience:5, right:1, wrong:2, miss:[0,1,2,2],   // what care and a missed lift cost in patience
-  subtle:[0,.4,.8,1],                  // chance of a hard clue
+  miss:[0,1,2,2],                      // what a missed lift costs in patience
   green:[0,.135,.1,.085],               // width of the green at full trust
   trust:[.5,.65,.82,1],                // how much of that you get at trust 0, 1, 2, 3
   speed:[0,1.1,1.3,1.4],
@@ -175,7 +183,7 @@ const HELPER = {
 };
 // What a companion does while it walks with you.
 const PALS = {
-  calm:  'Shy plants start out trusting you a little.',
+  calm:  'You start closer when you sneak up on a plant.',
   speed: 'You walk faster.',
   luck:  'Uncommon and rare plants turn up more often.',
   sniff: 'Points to hidden parts and plants you have not met.',

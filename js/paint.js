@@ -38,11 +38,12 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),w=p/s+org;
     const g=v.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);g.restore();return true}
   const kept=new Map();let area=0;const ROOM=26e6;  // pixels of finished pictures to keep
   // draw f (flat, feet at 0,0, inside box [left,up,right,down]) through the paint, at whatever size c is drawing
-  function put(c,key,box,f){if(!gl)return f(c);const m=c.getTransform(),z=Math.hypot(m.a,m.b);if(!z)return;const s=Math.ceil(z*24)/24,k=key+'@'+s,[l,u,r,d]=box;let v=kept.get(k);
+  function put(c,key,box,f){if(!gl)return f(c);const m=c.getTransform(),z=Math.hypot(m.a,m.b);if(!z)return;const s=api.coarse?1.3**Math.ceil(Math.log(z)/Math.log(1.3)-.01):Math.ceil(z*24)/24,k=key+'@'+s,[l,u,r,d]=box;let v=kept.get(k);
     if(v){kept.delete(k);kept.set(k,v)}else{v=document.createElement('canvas');v.width=Math.ceil((l+r)*s);v.height=Math.ceil((u+d)*s);const g=v.getContext('2d');g.setTransform(s,0,0,s,l*s,u*s);f(g);let n=0;for(let i=0;i<key.length;i++)n=(n*31+key.charCodeAt(i))%997;wash(v,s,n*3-l,n*7%911-u);kept.set(k,v);area+=v.width*v.height;
       while(area>ROOM&&kept.size>1){const[q,o]=kept.entries().next().value;area-=o.width*o.height;o.width=0;kept.delete(q)}}
     c.drawImage(v,-l,-u,v.width/s,v.height/s)}
-  return {PAPER,wash,put,clear,onClear:f=>later.push(f),get on(){return !!gl},get kept(){return kept.size}}})();
+  // coarse: things that grow and shrink are painted at a few sizes and scaled between them
+  const api={coarse:false,PAPER,wash,put,clear,onClear:f=>later.push(f),get on(){return !!gl},get kept(){return kept.size}};return api})();
 
 // ---- the painted view behind battles and meetings: sky, hills, trees and a flowery lawn ----
 const TREES={lanes:'tree',meadow:'tree',woods:'pine',isle:'willow',hollow:'crystal',dunes:'palm',tide:'palm',cliffs:'pine'}, views=new Map();
