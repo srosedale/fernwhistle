@@ -26,7 +26,7 @@ function layLand(owned){const {ground,solid,at}=World;for(const l of LAND){const
 layLand({});
 
 // ---- art ----
-const wallArt=(c,v,glass,front)=>{
+let wallArt=(c,v,glass,front)=>{
   if(!glass){const p='#f7efe2',q='#cdb9a4';
     if(v===1){rr(c,-3,-50,6,50,2,q);rr(c,-4,-26,8,26,2,p);return}
     rr(c,-24,-20,48,4,1,q);rr(c,-24,-10,48,4,1,q);for(const x of[-18,-6,6,18])shape(c,p,`M${x-4} 0V-24L${x}-29L${x+4}-24V0Z`);if(v===2)rr(c,-5,-34,10,34,3,p);return}
@@ -35,7 +35,7 @@ const wallArt=(c,v,glass,front)=>{
   c.fillStyle='rgba(176,232,232,.45)';c.fillRect(-24,-h,48,h);line(c,'rgba(255,255,255,.7)',4,`M-12 ${-h*.4}L2 ${-h*.75}`);rr(c,-24,-7,48,7,1,'#a9b8b4');rr(c,-24,-h-3,48,5,2,f);rr(c,-1.5,-h,3,h,1,f);if(!front)rr(c,-24,-50,48,3,1,f);if(v===2)rr(c,-5,-h-4,10,h+4,3,f)};
 // roof beams and a faint shine, drawn over whoever is inside
 function roofArt(c,l){const w=(l.x1-l.x0)*T,h=8*T;c.fillStyle='rgba(214,250,248,.10)';c.fillRect(24,-34,w,h);c.globalAlpha=.6;for(let i=0;i<4;i++)rr(c,24,-34+i*h/3-1.5,w,3,1,'#f4fbf4');rr(c,24+w/2-2,-34,4,h,1,'#f4fbf4');c.save();c.beginPath();c.rect(24,-34,w,h);c.clip();c.globalAlpha=.16;for(const x of[.3,.75])shape(c,'#ffffff',`M${24+w*x} -34h34L${24+w*x-60} ${h-34}h-34Z`);c.restore();c.globalAlpha=1}
-const saleArt=c=>{ell(c,3,0,20,6,'rgba(42,24,64,.25)');for(const x of[-15,11])rr(c,x,-34,5,34,2,'#7a4a3a');rr(c,-31,-58,62,32,6,'#7a4a3a');rr(c,-28,-55,56,26,4,'#fff0d2');c.fillStyle='#4a2f5c';c.font='800 13px Grandstander, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('For sale',0,-41.5)};
+let saleArt=c=>{ell(c,3,0,20,6,'rgba(42,24,64,.25)');for(const x of[-15,11])rr(c,x,-34,5,34,2,'#7a4a3a');rr(c,-31,-58,62,32,6,'#7a4a3a');rr(c,-28,-55,56,26,4,'#fff0d2');c.fillStyle='#4a2f5c';c.font='800 13px Grandstander, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('For sale',0,-41.5)};
 const tied=(c,f,n,k=1)=>{for(let i=0;i<n;i++){const u=n>1?i/(n-1)-.5:0,x=u*44*k,y=-52-(1-Math.abs(u)*2)*13*k;line(c,'#4f9d4a',3,`M${x*.12}-18L${x} ${y}`);petals(c,x,y,7,3,8,3.6,f[i%f.length],i);ell(c,x,y,4.5,4.5,'#fff3b0')}shape(c,'#fff6e6','M-19-36H19L8 0H-8Z');shape(c,'#ecd9c0','M4-36H19L8 0H2Z');rr(c,-13,-20,26,6,2,'#ef4f56')};
 const bottle=(c,f,w,h,cap)=>{ell(c,2,0,w+3,5,'rgba(42,24,64,.2)');rr(c,-w,-h,w*2,h,9,mix(f,.25));rr(c,-w,-h,w*2-5,h,9,f);rr(c,-w+4,-h+6,5,h-18,2.5,lite(f,.55));rr(c,-7,-h-9,14,11,2,mix(f,.1));rr(c,-9,-h-17,18,10,3,cap);rr(c,-w+5,-h*.55,w*2-14,h*.34,3,'#fff6e6')};
 Object.assign(OBJ,{

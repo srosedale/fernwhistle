@@ -1,3 +1,4 @@
+@font-face{font-family:Gaegu;font-weight:700;font-display:swap;src:url(../fonts/gaegu.woff2) format("woff2")}
 @font-face{font-family:Grandstander;font-weight:100 900;font-display:swap;src:url(../fonts/grandstander.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#33203d;--cream:#fff6e6;--plum:#4a2f5c;--coral:#ef4f56;--sun:#ffd23f;--line:#ecd8c0}
@@ -163,3 +164,40 @@ textarea{resize:none;font-size:16px;word-break:break-all}
 #meetTop{top:max(16px,env(safe-area-inset-top,0px))}#toasts,#czLow{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #czTop{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px))}#czSide{right:max(10px,env(safe-area-inset-right,0px))}#act{right:max(16px,env(safe-area-inset-right,0px))}
 @media(max-height:560px){#install:not([hidden])~.how{display:none}}@media(max-height:430px){#title .how{display:none}}
+
+/* ---- the storybook look: paper, pen lines and handwriting, laid over everything above ---- */
+:root{--ink:#41363c;--cream:#fffdf6;--plum:#4f4149;--coral:#e8705c;--sun:#f8dfa0;--line:#e6d9c6;--pen:1.6px solid #5a4a4c;--edge:18px 14px 20px 13px/14px 20px 13px 18px}
+html,body{background:#c6dd8f}
+h1,h2,h3,button,b,.nm,.whose{font-family:Gaegu,Nunito,system-ui,sans-serif;font-weight:700}
+button{font-size:20px;line-height:1;border:var(--pen);border-radius:var(--edge)}
+.go{color:#fff;background:#d25a49;box-shadow:none}button.go{font-size:23px}
+#stats>*{background:rgba(255,253,246,.94);color:var(--ink);border:var(--pen);border-radius:var(--edge);font:700 19px/1 Gaegu,Nunito,system-ui,sans-serif;padding:8px 13px;min-height:44px}
+#stats b{color:#b8472f;font-size:21px;top:0}#stats>:nth-child(2){border-radius:13px 20px 14px 18px/19px 13px 18px 14px}
+#goal,.fcard,#meetTop,#toasts p,#czCount,#czTip,#czTools,#czTray{background:rgba(255,253,246,.95);color:var(--ink);border:var(--pen);border-radius:var(--edge)}
+#hud nav button,#czTop button,#czSide button{box-shadow:none;background:rgba(255,253,246,.95)}
+#hud nav button{font-size:20px;padding:10px 11px}#hud nav button:nth-child(even){border-radius:13px 20px 14px 18px/19px 13px 18px 14px}
+#act{box-shadow:none;background:#d25a49;font-size:22px;border-radius:48% 52% 46% 54%/53% 47% 54% 46%}
+#rake{box-shadow:none}#rake[aria-pressed=true]{box-shadow:none;background:#bfe3d6;color:var(--ink)}
+#place{font:700 46px/1 Gaegu,system-ui,sans-serif;color:var(--ink);-webkit-text-stroke:9px #fffdf6}
+#stick{background:rgba(255,253,246,.45);border:var(--pen)}#stick i{border:var(--pen);left:30px;top:30px}
+#shade{background:rgba(65,54,60,.42)}
+#sheet,#meetBox,#fightBox,#title>div{border:var(--pen)}#sheet,#meetBox,#fightBox{border-bottom:0;border-radius:24px 18px 0 0/18px 26px 0 0}#title>div{border-radius:26px 20px 28px 19px/20px 28px 19px 26px}
+#sheet h2{font-size:31px;line-height:1}#shBody h3{font-size:23px;line-height:1.05}#meetTop h2{font-size:29px;line-height:1}
+#title h1{font-size:clamp(50px,16vw,68px);line-height:.9;color:var(--ink);letter-spacing:0}#title .go{font-size:26px}#bCozy{font-size:23px;background:#d8ebc0}
+.card,.tool,.pot,.gain li{border:1.3px solid #c9b8a8;border-radius:var(--edge)}.tool.have,.card.on,#install{background:#e4f0d0}.card.un,.pot.free,.plain,#mHelp,#fSide button,#shClose{background:#f3e8d6}.tool.special{background:#fbeabc}
+.tool li{border-radius:9px 12px 8px 11px}
+#mCare button,#fMoves button{background:#d8ebc0}#mCare .lift,#fMoves .hot{background:#f8dfa0}#fMoves button{font-size:20px}#fMoves small{font-size:14px}
+.fcard h2,.fcard .nm{font-size:23px;line-height:1}.nm{font-size:23px}
+.hp,.bar,.pot i{border:1.3px solid #5a4a4c;height:12px;border-radius:7px;background:#fffdf6}.hp i{background:#8dbb6a;border-radius:0}.hp.low i{background:#e2705c}.bar i{background:#a99be0}
+.type{font:700 16px/1.2 Gaegu,Nunito,sans-serif;border-radius:9px 12px 8px 11px;box-shadow:inset 0 0 0 20px rgba(65,54,60,.3)}
+#foeCard{border-color:#b8323f}#myCard{border-color:#2f7f4f}.fcard.turn{box-shadow:0 0 0 3px #f6cf62}.whose.tag{font-size:16px;line-height:1.15}
+.versus,.ours{border-width:2px;border-radius:var(--edge)}.versus h3,.ours h3{font-size:21px!important}
+#bar{background:#b98d72;border:var(--pen)}#zone{background:#a9cf7c}#mark{background:#fffdf6;box-shadow:0 0 0 1.5px #5a4a4c}
+#czTools [aria-pressed=true]{background:#bfe3d6;color:var(--ink)}#czTools button{font-size:19px;border-color:transparent}#czTools [aria-pressed=true]{border-color:#5a4a4c}#czTray button{font-size:16px}#czTray [aria-pressed=true]{outline:0;border:2.4px solid #d25a49;background:#fdeee6}#czIn,#czOut{font-size:28px}
+input,textarea{border:var(--pen);border-radius:var(--edge)}#sheet .big{justify-self:center}
+.how{font-size:14px}.order{border-radius:var(--edge)}
+@media(max-width:400px){#czTools button{font-size:17px;padding:8px 6px}}
+@media(max-height:560px){#title h1{font-size:44px}#title .go{font-size:22px}#bCozy{font-size:20px}}
+.card b,.card .nm{font-size:18px;line-height:1.05}.tool b,.order b{font-size:19px}
+#cozy{background:#a9cc80}
+button.card{font-size:18px;line-height:1.05}button.card small{font-size:13px}p b,li b{font-size:1.2em;line-height:1}

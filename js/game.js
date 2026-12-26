@@ -41,7 +41,7 @@ const P={x:14,y:19.4,dir:0,step:0,vx:0,vy:0};
 function snapCam(){cam=camTarget()}
 function chunk(i,j){const k=i+','+j;let c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c}
   c=document.createElement('canvas');const s=Z*dpr;c.width=c.height=Math.ceil(CH*T*s);const g=c.getContext('2d');g.setTransform(c.width/(CH*T),0,0,c.height/(CH*T),-i*CH*T*c.width/(CH*T),-j*CH*T*c.height/(CH*T));paintGround(g,i*CH,j*CH,CH);
-  chunks.set(k,c);if(chunks.size>16){const f=chunks.keys().next().value;chunks.get(f).width=0;chunks.delete(f)}return c}
+  chunks.set(k,c);if(chunks.size>24){const f=chunks.keys().next().value;chunks.get(f).width=0;chunks.delete(f)}return c}
 // objects are drawn once into small pictures, then stamped
 const sprites=new Map(); let sprZ=0;
 const BOX={house:[104,176,114,20],fountain:[60,86,66,20],anchor:[60,112,66,20],boat:[74,100,78,16],lighthouse:[60,268,80,16],palm:[40,96,48,14],arch:[40,100,42,12]};
@@ -360,10 +360,10 @@ function talk(f){const i=S.q[f.id]||0,q=f.quests[i];let html;
   sheet(f.name,html,()=>{const b=$('duel');if(b)b.onclick=()=>{shut();rivalFight(f)}})}
 function openMap(area,side){area=typeof area==='string'?area:null;const far=side??(area?!!AREAS[area].coast:P.x>=W0),ox=far?W0:0;
  sheet(far?'Map of Tidewick':'Map of Fernwhistle','<canvas id="mapc" style="width:100%;border-radius:16px"></canvas><p>You are the red dot. Gold dots are neighbours with something to say.'+(LAND.some(l=>!S.land[l.id]&&(l.id==='shore')===!!far)?' Pale plots are for sale.':'')+(area?` The yellow patches are ${AREAS[area].name}.`:'')+'</p>'+(S.far?`<button id="flip" class="plain">Show ${far?'Fernwhistle':'Tidewick'}</button>`:''),()=>{if($('flip'))$('flip').onclick=()=>openMap(null,!far);
-  const c=$('mapc'),k=16;c.width=W0*k;c.height=H*k;const g=c.getContext('2d'),col=['#93cf77','#ecd0a0','#49b0cc','#5fa86c','#4b4590','#f3dcc4','#6e4238','#c98a5a','#f0dba6','#c9c6bd','#8fdbe0'];g.translate(-ox*k,0);
+  const c=$('mapc'),k=16;c.width=W0*k;c.height=H*k;const g=c.getContext('2d'),col=['#c0d98a','#f1dcb2','#86cbdc','#8fbd8a','#6a62a4','#e9d6cf','#8d6252','#c98a5a','#f3e2b6','#d6d2c6','#b5e4e6'];g.translate(-ox*k,0);
   for(let y=0;y<H;y++)for(let x=ox;x<ox+W0;x++){const a=World.patch[World.at(x,y)],f=col[World.ground[World.at(x,y)]];g.fillStyle=a?(a===area?'#ffd23f':mix(f,.2)):f;g.fillRect(x*k,y*k,k,k)}
-  for(const o of World.objs)if(['tree','pine','rock','willow','crystal','palm','stone'].includes(o.kind))ell(g,o.x*k,(o.y-.4)*k,k*.6,k*.6,{rock:'#2f2a5c',crystal:'#2f2a5c',stone:'#8f8a9c',palm:'#3f9d6c'}[o.kind]||'#3b8757');else if(o.kind==='house')rr(g,(o.x-2)*k,(o.y-3)*k,4*k,3*k,6,o.roof);else if(o.kind==='lighthouse')rr(g,(o.x-1)*k,(o.y-4)*k,2*k,4*k,6,'#ef4f56');
-  g.font='800 24px Grandstander, sans-serif';g.textAlign='center';g.lineJoin='round';const tag=(t,x,y)=>{g.lineWidth=7;g.strokeStyle='#4a2f5c';g.strokeText(t,x*k,y*k);g.fillStyle='#fff6e6';g.fillText(t,x*k,y*k)};
+  for(const o of World.objs)if(['tree','pine','rock','willow','crystal','palm','stone'].includes(o.kind))ell(g,o.x*k,(o.y-.4)*k,k*.6,k*.6,{rock:'#2f2a5c',crystal:'#2f2a5c',stone:'#8f8a9c',palm:'#5fae80'}[o.kind]||'#6a9f6c');else if(o.kind==='house')rr(g,(o.x-2)*k,(o.y-3)*k,4*k,3*k,6,o.roof);else if(o.kind==='lighthouse')rr(g,(o.x-1)*k,(o.y-4)*k,2*k,4*k,6,'#ef4f56');
+  Paint.wash(c,2);g.font='700 30px Gaegu, Grandstander, sans-serif';g.textAlign='center';g.lineJoin='round';const tag=(t,x,y)=>{g.lineWidth=7;g.strokeStyle='#fffdf6';g.strokeText(t,x*k,y*k);g.fillStyle=PEN;g.fillText(t,x*k,y*k)};
   if(far){tag('Seaview Field',51,46.6);tag('Whistling Dunes',50,21.2);tag('Shop',72,14.6);tag('Boats',58,14.6);tag('Inn',58,24.6);tag('Lighthouse',72.5,30);tag(S.gates.tide?'Tidepools':'Shallows',82,22);tag(S.gates.cliffs?'Lighthouse Cliffs':'Cliffs',65,8.4)}
   else{tag('Fields',11,46.6);tag('Greenhouse',28.5,49);tag('Kitchen',37,41.8);tag('Home',14,14.6);tag('Shop',29,14.6);tag('Orchard Lanes',7,23.6);tag('Humming Meadow',21,32.6);tag(S.gates.woods?'Bramblewood':'Brambles',13.5,6);tag(S.gates.isle?'Lily Isle':'Island',37.6,20.8);tag(S.gates.hollow?'Moon Hollow':'Dark hollow',36,7.5);if(S.tools.key||S.gates.coast)tag('Gate',41,32.6)}
   for(const l of LAND)if(!S.land[l.id]&&(l.id==='shore')===!!far)rr(g,(l.x0+.5)*k,(FENCE_Y+.5)*k,(l.x1-l.x0)*k,8*k,8,'rgba(255,246,230,.5)');
@@ -406,11 +406,9 @@ function leave(){if(!M)return;const won=M.state==='won',id=M.p.id;M=null;$('meet
   if(won&&id==='moonbell'&&!S.ended){S.ended=true;save();sheet('The Moonbell rings',`${pic('moonbell',0,'class="big" data-w="200" data-h="210"')}<p>All over Fernwhistle, windows open. You have found the rarest flower in Moon Hollow, and the whole town heard it.</p><p>That is the end of the first chapter. Beyond the old gate at the east end of Humming Meadow lies another town, Tidewick. You will need a key.</p>`)}}
 const mc=$('meetArt'),mg=mc.getContext('2d');function meetSize(){mc.width=vw*dpr;mc.height=vh*dpr}
 const SCENE={lanes:['#ffe2b8','#ffc58a','#8ccf6e','#5fae55'],meadow:['#bfe9f2','#ffe9a8','#b4d95c','#7fb443'],woods:['#a9dcc0','#5fae8c','#3f8f63','#256e55'],isle:['#b9ecf0','#6cc7d6','#74cfa2','#3f9b7c'],hollow:['#241d52','#4a3f94','#4a4a9c','#2b2766'],dunes:['#bfeaf2','#ffeec2','#ecd392','#cdb463'],tide:['#c3eef0','#8fd6dc','#e6d3a0','#3f9d8c'],cliffs:['#cfe6f7','#f4f0e0','#b7c99a','#7f9f6a']};
-function paintMeet(dt){let [s1,s2,g1,g2]=SCENE[M.p.area];const c=mg,nt=M.p.area==='hollow'?0:night();if(nt>.05)[s1,s2,g1,g2]=[mix(s1,nt*.8,'#1c1a4a'),mix(s2,nt*.65,'#3a3478'),mix(g1,nt*.5,'#1c1a4a'),mix(g2,nt*.55,'#1c1a4a')];M.t+=dt;M.hop=Math.max(0,M.hop-dt*2);c.setTransform(dpr,0,0,dpr,0,0);const gr=c.createLinearGradient(0,0,0,vh*.6);gr.addColorStop(0,s1);gr.addColorStop(1,s2);c.fillStyle=gr;c.fillRect(0,0,vw,vh);
-  const box=$('meetBox').getBoundingClientRect().top,base=box-Math.min(70,box*.12),dark=M.p.area==='hollow'||nt>.5;
-  ell(c,vw*.78,base*.42,46,46,dark?'#e4eaff':'#fff6d0');if(dark)ell(c,vw*.78+16,base*.42-8,40,40,mix(s1,.3,s2));
-  ell(c,vw*.15,base-10,vw*.6,95,mix(g2,.35,s2));ell(c,vw*.9,base,vw*.6,120,mix(g2,.2,s2));ell(c,vw/2,base+140,vw*.95,190,g1);ell(c,vw/2,base+4,Math.min(170,vw*.36),24,g2);
-  for(let i=0;i<14;i++){const x=(i+.5)/14*vw,h=34+(i*37%28),d=Math.sin(clock*1.5+i)*4;shape(c,i%2?g2:mix(g2,.15),`M${x-9} ${base+62}Q${x-4} ${base+40-h*.5} ${x+d} ${base+58-h}Q${x+8} ${base+44-h*.4} ${x+9} ${base+62}Z`)}
+function paintMeet(dt){let [s1,s2,g1,g2]=SCENE[M.p.area];const c=mg,nt=M.p.area==='hollow'?0:night();if(nt>.05)[s1,s2,g1,g2]=[mix(s1,nt*.8,'#1c1a4a'),mix(s2,nt*.65,'#3a3478'),mix(g1,nt*.5,'#1c1a4a'),mix(g2,nt*.55,'#1c1a4a')];M.t+=dt;M.hop=Math.max(0,M.hop-dt*2);c.setTransform(dpr,0,0,dpr,0,0);  const box=$('meetBox').getBoundingClientRect().top,base=box-Math.min(70,box*.12),dark=M.p.area==='hollow'||nt>.5;
+  backdrop(c,M.p.area,[s1,s2,g1,g2],vw,vh,base*.62);if(dark)ell(c,vw*.78,base*.42,46,46,dark?'#e4eaff':'#fff6d0');if(dark)ell(c,vw*.78+16,base*.42-8,40,40,mix(s1,.3,s2));
+  for(let i=0;i<14;i++){const x=(i+.5)/14*vw;if(i===0)patch(c,M.p.area,vw/2,base,Math.min(2.2,(base-120)/115,vw/170));c.save();c.translate(x,base+58+(i*37%14));c.scale(1.25,1.25);c.transform(1,0,Math.sin(clock*1.5+i)*.07,1,0,0);OBJ.tuft(c,{area:M.p.area,v:(i*5%12+.5)/12});c.restore()}
   const k=Math.min(2.6,(base-120)/115,vw/140);if(M.state==='gone')M.out=Math.min(1,M.out+dt*1.6);const up=M.state==='won'?Math.abs(Math.sin(clock*5))*16:Math.sin(M.hop*Math.PI)*24;
   c.save();c.beginPath();c.rect(0,0,vw,base+16);c.clip();c.translate(vw/2,base-up+M.out*k*130);c.scale(k,k);drawPlant(c,M.p.id,{t:clock,mood:M.mood});c.restore();
   if(S.rain.on&&M.p.area!=='hollow')drops(c);
@@ -511,16 +509,15 @@ function stage(){$('fight').classList.toggle('tight',vh<470);const r=$('fightBox
   rows.forEach((q,s)=>{const el=$(s?'foeCard':'myCard'),room=q.w-cw-8;el.style.width=cw+'px';el.style.left=(s?q.x+8:q.x+q.w-cw-8)+'px';el.style.top=q.y+Math.max(4,(h-el.offsetHeight)/2)+'px';q.k=Math.max(.3,Math.min(2.1,(h-16)/136,room/128));q.px=s?q.x+q.w-room/2:q.x+room/2;q.py=q.y+h/2+62*q.k});return{rows,top:H,X,W}}
 function paintFight(dt){const c=fg;B.t+=dt;if(B.phase==='say'&&!sheetOpen&&(B.wait-=dt)<=0)beat();if(!B)return;
   let[s1,s2,g1,g2]=SCENE[B.area];const nt=B.area==='hollow'?0:night();if(nt>.05)[s1,s2,g1,g2]=[mix(s1,nt*.8,'#1c1a4a'),mix(s2,nt*.65,'#3a3478'),mix(g1,nt*.5,'#1c1a4a'),mix(g2,nt*.55,'#1c1a4a')];
-  const st=stage(),spots=st.rows.map(q=>[q.px,q.py,q.k]),k0=1,mid=st.rows[0].y-4;c.setTransform(dpr,0,0,dpr,0,0);const gr=c.createLinearGradient(0,0,0,mid);gr.addColorStop(0,s1);gr.addColorStop(1,s2);c.fillStyle=gr;c.fillRect(0,0,vw,vh);
-  ell(c,vw*.2,mid*.95,vw*.6,mid*.4,mix(g2,.3,s2));ell(c,vw*.9,mid*.95,vw*.55,mid*.5,mix(g2,.18,s2));c.fillStyle=g1;c.fillRect(0,mid*.8,vw,vh);
-  for(const s of[1,0]){const q=st.rows[s],act=B.turn===s;rr(c,q.x,q.y,q.w,q.h,20,s?'#b8323f':'#2f7f4f');const e=act?5:3;rr(c,q.x+e,q.y+e,q.w-e*2,q.h-e*2,20-e,s?mix(s2,.12,'#b8323f'):mix(g1,.35,'#ffffff'))}
+  const st=stage(),spots=st.rows.map(q=>[q.px,q.py,q.k]),k0=1,mid=st.rows[0].y-4;c.setTransform(dpr,0,0,dpr,0,0);backdrop(c,B.area,[s1,s2,g1,g2],vw,vh,mid*.6);
+  for(const s of[1,0]){$(s?'foeCard':'myCard').classList.toggle('turn',B.turn===s);patch(c,B.area,...spots[s],B.turn===s)}
   for(const s of[1,0]){const[x,y,z]=spots[s],f=s?foe():me(),k=k0*z*(f.form>1?.84:1),dir=s?-1:1;for(const q of['shake','lunge'])B[q][s]=Math.max(0,B[q][s]-dt*3);if(B.sink[s]>0)B.sink[s]=Math.min(1,B.sink[s]+dt*1.8);
-    ell(c,x,y+3,52*k,13*k,g2);if(B.sink[s]>=1)continue;const l=Math.sin(B.lunge[s]*Math.PI)*28,h=B.shake[s]?Math.sin(B.shake[s]*30)*7*B.shake[s]:0;
+    if(B.sink[s]>=1)continue;const l=Math.sin(B.lunge[s]*Math.PI)*28,h=B.shake[s]?Math.sin(B.shake[s]*30)*7*B.shake[s]:0;
     c.save();c.beginPath();c.rect(0,0,vw,y+8*k);c.clip();c.translate(x+dir*l+h,y-l*.4+B.sink[s]*110*k);c.scale(k,k);drawPlant(c,f.id,{t:clock+s*2,form:f.form,mood:B.shake[s]>.05||B.sink[s]?'wary':'happy'});c.restore();
     if(f.guard)line(c,'rgba(255,255,255,.75)',4,`M${x-46*k} ${y-10*k}Q${x-56*k} ${y-70*k} ${x} ${y-112*k}Q${x+56*k} ${y-70*k} ${x+46*k} ${y-10*k}`)}
-  for(const q of B.shots){q.t+=dt/.55;const A=spots[q.a],Z=spots[q.b],u=Math.min(1,q.t),far=q.miss?1.25:1;for(let i=0;i<6;i++){const v=Math.max(0,u-i*.05)*far,x=A[0]+(Z[0]-A[0])*v,y=A[1]-60*k0*A[2]+(Z[1]-55*k0*Z[2]-A[1]+60*k0*A[2])*v-Math.sin(v*Math.PI)*46;petals(c,x,y,5,0,(15-i*1.7)*k0,(6-i*.6)*k0,i%2?'#fff':q.f,clock*9+i)}}B.shots=B.shots.filter(q=>q.t<1.1);
+  for(const q of B.shots){q.t+=dt/.55;const A=spots[q.a],Z=spots[q.b],u=Math.min(1,q.t),far=q.miss?1.25:1;for(let i=0;i<6;i++){const v=Math.max(0,u-i*.05)*far,x=A[0]+(Z[0]-A[0])*v,y=A[1]-60*k0*A[2]+(Z[1]-55*k0*Z[2]-A[1]+60*k0*A[2])*v-Math.sin(v*Math.PI)*46;petals(c,x,y,5,0,(17-i*1.7)*k0,(7.4-i*.6)*k0,PEN,clock*9+i);petals(c,x,y,5,0,(15-i*1.7)*k0,(6-i*.6)*k0,i%2?'#fffaf0':q.f,clock*9+i)}}B.shots=B.shots.filter(q=>q.t<1.1);
   if(S.rain.on&&B.area!=='hollow')drops(c);
-  c.font='800 30px Grandstander, sans-serif';c.textAlign='center';c.lineJoin='round';for(const p of B.pops){p.t+=dt;const[x,y,z]=spots[p.s],Y=y-90*k0*z-p.t*46;c.globalAlpha=Math.max(0,1-p.t/1.1);c.lineWidth=7;c.strokeStyle='#4a2f5c';c.strokeText(p.text,x,Y);c.fillStyle=p.f;c.fillText(p.text,x,Y);c.globalAlpha=1}B.pops=B.pops.filter(p=>p.t<1.1)}
+  c.font='700 38px Gaegu, Grandstander, sans-serif';c.textAlign='center';c.lineJoin='round';for(const p of B.pops){p.t+=dt;const[x,y,z]=spots[p.s],Y=y-90*k0*z-p.t*46;c.globalAlpha=Math.max(0,1-p.t/1.1);c.lineWidth=7;c.strokeStyle=PEN;c.strokeText(p.text,x,Y);c.fillStyle=p.f;c.fillText(p.text,x,Y);c.globalAlpha=1}B.pops=B.pops.filter(p=>p.t<1.1)}
 $('fightBox').onclick=e=>{if(B&&B.phase==='say'&&!e.target.closest('button'))B.wait=0};$('fDone').onclick=leaveFight;
 
 // ---------- heads-up display ----------
@@ -578,6 +575,8 @@ function walk(dt){let x=stick.dx+(keys.r?1:0)-(keys.l?1:0),y=stick.dy+(keys.d?1:
 let clock=0,last=0,growT=0;
 function draw(){cx.setTransform(1,0,0,1,0,0);const s=Z*dpr*T,w=vw/Z/T,h=vh/Z/T;
   for(let j=Math.floor(cam.y/CH);j*CH<cam.y+h;j++)for(let i=Math.floor(cam.x/CH);i*CH<cam.x+w;i++){const x=Math.round((i*CH-cam.x)*s),y=Math.round((j*CH-cam.y)*s);if(i<0||j<0||i*CH>=W||j*CH>=H)continue;cx.drawImage(chunk(i,j),x,y,Math.round(((i+1)*CH-cam.x)*s)-x,Math.round(((j+1)*CH-cam.y)*s)-y)}
+  // paint one piece of ground just out of sight per frame, so walking never waits for paint
+  ahead:for(let j=Math.floor((cam.y-2.5)/CH);j*CH<cam.y+h+2.5;j++)for(let i=Math.floor((cam.x-2.5)/CH);i*CH<cam.x+w+2.5;i++)if(i>=0&&j>=0&&i*CH<W&&j*CH<H&&!chunks.has(i+','+j)){chunk(i,j);break ahead}
   const L=[],seen=(x,y,m=2.4)=>x>cam.x-m&&x<cam.x+w+m&&y>cam.y-.5&&y<cam.y+h+5.6;
   for(const o of World.objs)if(seen(o.x,o.y))L.push([o.y,()=>{if(o.kind!=='tuft')return stamp(o.kind,o);const r=rustles.find(r=>r.tx===o.tx&&r.ty===o.ty),d=Math.hypot(o.x-P.x,o.y-.2-P.y);
       const sx=r?Math.sin(clock*(calm?4:16))*.2*(Math.sin(clock*2.3+r.x)>-.2?1:0):d<.6?(o.x-P.x)*.5:Math.sin(clock*1.4+o.x+o.y)*.04;stamp('tuft',o,sx);

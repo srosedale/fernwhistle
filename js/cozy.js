@@ -87,7 +87,7 @@ function tile(i,j,s){const key=i+','+j+','+s;let t=tiles.get(key);if(t){tiles.de
 function stampOf(key,box,s,f){const k=key+s;let t=stamps.get(k);if(!t){if(stamps.size>420)stamps.clear();const[l,u,r,d]=box;t=document.createElement('canvas');t.width=Math.ceil((l+r)*s);t.height=Math.ceil((u+d)*s);const g=t.getContext('2d');g.setTransform(s,0,0,s,l*s,u*s);f(g);stamps.set(k,t)}return t}
 function put(t,box,s,x,y,k=1,skew=0){const z=cam.z*dpr;c.setTransform(z*k,0,skew*z*k,z*k,(x-cam.x)*T*z+cv.width/2,(y-cam.y)*T*z+cv.height/2);c.drawImage(t,-box[0],-box[1],t.width/s,t.height/s)}
 const PBOX=[62,112,62,20], BIG=[104,178,104,34], HOUSE={wall:'#fff1d6',roof:'#ef7f6b',sign:'Home'};
-function drawAll(){const z=cam.z*dpr,s=bucket(),w=vw/cam.z/T,h=vh/cam.z/T,x0=cam.x-w/2,y0=cam.y-h/2;c.setTransform(1,0,0,1,0,0);c.fillStyle='#6fb56a';c.fillRect(0,0,cv.width,cv.height);
+function drawAll(){const z=cam.z*dpr,s=bucket(),w=vw/cam.z/T,h=vh/cam.z/T,x0=cam.x-w/2,y0=cam.y-h/2;c.setTransform(1,0,0,1,0,0);c.fillStyle='#a9cc80';c.fillRect(0,0,cv.width,cv.height);
   const sx=x=>Math.round((x-cam.x)*T*z+cv.width/2),sy=y=>Math.round((y-cam.y)*T*z+cv.height/2);
   for(let j=Math.max(0,Math.floor(y0/CH));j<8&&j*CH<y0+h;j++)for(let i=Math.max(0,Math.floor(x0/CH));i<8&&i*CH<x0+w;i++)c.drawImage(tile(i,j,s),sx(i*CH),sy(j*CH),sx((i+1)*CH)-sx(i*CH),sy((j+1)*CH)-sy(j*CH));
   const near=(x,y)=>x>x0-2.4&&x<x0+w+2.4&&y>y0-.6&&y<y0+h+4;

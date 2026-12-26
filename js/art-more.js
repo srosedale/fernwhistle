@@ -38,7 +38,7 @@ function hatTop(c,k){ // sits on the crown of the hat, inside drawPerson
   if(k==='cat')for(const d of[-1,1]){shape(c,'#4a3a5c',`M${d*4}-62L${d*13}-76L${d*14}-56Z`);shape(c,'#ff8fb0',`M${d*7}-63L${d*12}-71L${d*12}-59Z`)}
   if(k==='crown'){shape(c,'#ffd23f','M-14-58L-17-78L-7-68L0-82L7-68L17-78L14-58Z');for(const x of[-16,0,16])ell(c,x,x?-78:-82,2.6,2.6,'#ef4f56')}
 }
-const gateArt=c=>{for(const x of[-22,17])rr(c,x,-58,6,58,2,'#4a3558');for(let i=0;i<5;i++)rr(c,-14+i*6.6,-48,3,46,1,'#6a5480');rr(c,-18,-46,36,4,1,'#4a3558');rr(c,-18,-14,36,4,1,'#4a3558');ell(c,0,-28,6,6,'#ffd23f');ell(c,0,-28,2,2.6,INK)};
+let gateArt=c=>{for(const x of[-22,17])rr(c,x,-58,6,58,2,'#4a3558');for(let i=0;i<5;i++)rr(c,-14+i*6.6,-48,3,46,1,'#6a5480');rr(c,-18,-46,36,4,1,'#4a3558');rr(c,-18,-14,36,4,1,'#4a3558');ell(c,0,-28,6,6,'#ffd23f');ell(c,0,-28,2,2.6,INK)};
 // a soft round light, drawn once
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(255,205,110,.75)');r.addColorStop(.45,'rgba(255,180,80,.25)');r.addColorStop(1,'rgba(255,170,70,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
 
@@ -47,8 +47,8 @@ function grownBack(c,p,f,t){c.scale(1+f*.07,1+f*.07);
   if(f>1){c.globalAlpha=.28;ell(c,0,-60,74,74,p.b);c.globalAlpha=1;petals(c,0,-60,14,44,30,9,mix(p.a,.18),t*.12,1);petals(c,0,-60,14,42,24,7,p.b,t*.12+.22,1)}
   for(const d of[-1,1])for(const[y,s,u]of[[-20,1.35,.15],[-34,1.3,.5],[-50,1.15,.9]].slice(0,f+1))leaf(c,mix(p.l,.08),d*10,y,d,s,u);
   petals(c,0,-58,12,36,f>1?15:18,8,lite(p.l,.18),.13,1)}
+const orbit=(c,f,t)=>{for(let i=0;i<f*3;i++){const a=t*.9+i*TAU/(f*3),x=Math.cos(a)*(46+f*8),y=-56+Math.sin(a)*(34+f*8);petals(c,x,y,5,0,6,2.6,i%2?'#fff':'#ffd23f',a)}};  // little blossoms that circle an evolved plant
 function grownFront(c,p,f,t){
-  for(let i=0;i<f*3;i++){const a=t*.9+i*TAU/(f*3),x=Math.cos(a)*(46+f*8),y=-56+Math.sin(a)*(34+f*8);petals(c,x,y,5,0,6,2.6,i%2?'#fff':'#ffd23f',a)}
   const y=-114+Math.sin(t*2)*2;if(f>1){shape(c,'#c98a10',`M-17 ${y+13}L-20 ${y-8}L-9 ${y+1}L0 ${y-13}L9 ${y+1}L20 ${y-8}L17 ${y+13}Z`);shape(c,'#ffd23f',`M-17 ${y+10}L-20 ${y-10}L-9 ${y-1}L0 ${y-15}L9 ${y-1}L20 ${y-10}L17 ${y+10}Z`);ell(c,0,y+4,3.4,3.4,'#ef4f56')}
   else{leaf(c,p.l,0,y+12,1,.5,.6);leaf(c,lite(p.l,.2),0,y+12,-1,.5,.6);petals(c,0,y+8,5,2,8,4,p.b);ell(c,0,y+8,3.6,3.6,'#ffd23f')}}
 OBJ.seat=c=>{ell(c,4,0,34,7,'rgba(42,24,64,.2)');for(const x of[-24,20]){rr(c,x,-40,5,40,2,'#7d4a35')}for(const y of[-42,-32])rr(c,-30,y,60,7,3,'#d99c69');rr(c,-32,-20,64,6,3,'#e0a973');rr(c,-32,-15,64,5,2,'#b57648');for(const x of[-28,24])rr(c,x,-12,5,13,2,'#8f5a3c')};
