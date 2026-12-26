@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), cv=$('world'), cx=cv.getContext('2d');
 const KEY=Saves.key('fernwhistle-save'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fresh=gen=>({v:1,gen:gen||0,seen:{},bloom:{},bag:{},parts:{},petals:0,tools:{},gates:{},got:{},plots:Array(8).fill(null),hole:Array(16).fill(0),wire:Array(16).fill(0),pin:[-1,-1,-1,-1],goph:0,help:0,rest:false,track:null,cut:{},orders:[],done:0,own:{},wear:{hat:'straw',coat:'teal'},stock:{},deco:[],pal:null,tod:40,rain:{on:false,left:170},far:false,ended2:false,mode:'keen',sneaks:0,wireV:1,pw:{},team:[],wins:{},fights:0,coached:false,q:{},land:{},hands:{},gold:{},gcut:{},goods:{},pots:Array(CRAFT.pots).fill(null),made:0,special:null,specAt:0,x:14,y:19.4,t:Date.now(),mute:false,ended:false,planted:false});
+const fresh=gen=>({v:1,gen:gen||0,seen:{},bloom:{},bag:{},parts:{},petals:0,tools:{},gates:{},got:{},plots:Array(8).fill(null),hole:Array(16).fill(0),wire:Array(16).fill(0),pin:[-1,-1,-1,-1],goph:0,help:0,rest:false,track:null,cut:{},orders:[],done:0,own:{},wear:{hat:'straw',coat:'teal'},stock:{},deco:[],pal:null,tod:40,rain:{on:false,left:170},far:false,ended2:false,mode:'keen',sneaks:0,told:{},noArrow:false,wireV:1,pw:{},team:[],wins:{},fights:0,coached:false,q:{},land:{},hands:{},gold:{},gcut:{},goods:{},pots:Array(CRAFT.pots).fill(null),made:0,special:null,specAt:0,x:14,y:19.4,t:Date.now(),mute:false,ended:false,planted:false});
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
 
 // ---------- saving: this device first, then the player's account when the page offers it ----------
@@ -370,7 +370,7 @@ function talk(f){const i=S.q[f.id]||0,q=f.quests[i];let html;
   const w=S.wins[f.id]||0,r=RIVALS[f.id];if(found(S)>=3)html+=`<div class="tool"><h3>${w?'Battle again':'A friendly battle'}</h3><p>${r.say} ${r.team.length} plants, level ${rivalTeam(f.id,w,!keen()).at(-1).lv}.${w?` You have won ${w} time${w>1?'s':''}.`:' Win to earn a ribbon.'}</p><button id="duel" class="go">Battle ${f.name}</button></div>`;
   sheet(f.name,html,()=>{const b=$('duel');if(b)b.onclick=()=>{shut();rivalFight(f)}})}
 function openMap(area,side){area=typeof area==='string'?area:null;const far=side??(area?!!AREAS[area].coast:P.x>=W0),ox=far?W0:0;
- sheet(far?'Map of Tidewick':'Map of Fernwhistle','<canvas id="mapc" style="width:100%;border-radius:16px"></canvas><p>You are the red dot. Gold dots are neighbours with something to say.'+(LAND.some(l=>!S.land[l.id]&&(l.id==='shore')===!!far)?' Pale plots are for sale.':'')+(area?` The yellow patches are ${AREAS[area].name}.`:'')+'</p>'+(S.far?`<button id="flip" class="plain">Show ${far?'Fernwhistle':'Tidewick'}</button>`:''),()=>{if($('flip'))$('flip').onclick=()=>openMap(null,!far);
+ sheet(far?'Map of Tidewick':'Map of Fernwhistle','<canvas id="mapc" style="width:100%;border-radius:16px"></canvas><p>You are the red dot. The star is your next step. Gold dots are neighbours with something to say.'+(LAND.some(l=>!S.land[l.id]&&(l.id==='shore')===!!far)?' Pale plots are for sale.':'')+(area?` The yellow patches are ${AREAS[area].name}.`:'')+'</p>'+(S.far?`<button id="flip" class="plain">Show ${far?'Fernwhistle':'Tidewick'}</button>`:''),()=>{if($('flip'))$('flip').onclick=()=>openMap(null,!far);
   const c=$('mapc'),k=16;c.width=W0*k;c.height=H*k;const g=c.getContext('2d'),col=['#c0d98a','#f1dcb2','#86cbdc','#8fbd8a','#6a62a4','#e9d6cf','#8d6252','#c98a5a','#f3e2b6','#d6d2c6','#b5e4e6'];g.translate(-ox*k,0);
   for(let y=0;y<H;y++)for(let x=ox;x<ox+W0;x++){const a=World.patch[World.at(x,y)],f=col[World.ground[World.at(x,y)]];g.fillStyle=a?(a===area?'#ffd23f':mix(f,.2)):f;g.fillRect(x*k,y*k,k,k)}
   for(const o of World.objs)if(['tree','pine','rock','willow','crystal','palm','stone'].includes(o.kind))ell(g,o.x*k,(o.y-.4)*k,k*.6,k*.6,{rock:'#2f2a5c',crystal:'#2f2a5c',stone:'#8f8a9c',palm:'#5fae80'}[o.kind]||'#6a9f6c');else if(o.kind==='house')rr(g,(o.x-2)*k,(o.y-3)*k,4*k,3*k,6,o.roof);else if(o.kind==='lighthouse')rr(g,(o.x-1)*k,(o.y-4)*k,2*k,4*k,6,'#ef4f56');
@@ -379,11 +379,12 @@ function openMap(area,side){area=typeof area==='string'?area:null;const far=side
   else{tag('Fields',11,46.6);tag('Greenhouse',28.5,49);tag('Kitchen',37,41.8);tag('Home',14,14.6);tag('Shop',29,14.6);tag('Orchard Lanes',7,23.6);tag('Humming Meadow',21,32.6);tag(S.gates.woods?'Bramblewood':'Brambles',13.5,6);tag(S.gates.isle?'Lily Isle':'Island',37.6,20.8);tag(S.gates.hollow?'Moon Hollow':'Dark hollow',36,7.5);if(S.tools.key||S.gates.coast)tag('Gate',41,32.6)}
   for(const l of LAND)if(!S.land[l.id]&&(l.id==='shore')===!!far)rr(g,(l.x0+.5)*k,(FENCE_Y+.5)*k,(l.x1-l.x0)*k,8*k,8,'rgba(255,246,230,.5)');
   for(const f of FOLK)if(f.quests[S.q[f.id]||0]){ell(g,f.x*k,f.y*k,11,11,'#4a2f5c');ell(g,f.x*k,f.y*k,8,8,'#ffd23f')}
+  {const to=nextStep().to;if(to&&(to[0]>=W0)===!!far){petals(g,to[0]*k,to[1]*k,5,4,20,10,PEN,0,1);petals(g,to[0]*k,to[1]*k,5,3,16,7,'#ffd23f',0,1);ell(g,to[0]*k,to[1]*k,6,6,'#ffd23f')}}
   ell(g,P.x*k,P.y*k,14,14,'#fff');ell(g,P.x*k,P.y*k,10,10,'#ef4f56')})}
-function openMenu(){sheet('Menu',`<div class="row"><button id="mMute" class="plain">${S.mute?'Turn sound on':'Turn sound off'}</button><button id="mNew" class="plain">Start over</button></div><div class="tool"><h3>Difficulty: ${keen()?'challenging':'relaxed'}</h3><p>${keen()?'Plants give less warning before they look round, rare ones fight back, and gophers come in gangs and chew through wire.':'Plants give plenty of warning, lifts are generous, and gophers come one at a time.'}</p><button id="mMode" class="plain">Switch to ${keen()?'relaxed':'challenging'}</button></div><div class="tool"><h3>Quiet garden</h3><p>A separate, very big garden with no goals, no battles and nothing to protect. This game waits for you.</p><button id="mCozy" class="go">Visit the quiet garden</button></div><div class="row">${Saves.web?'<button id="mWho" class="plain">Change player</button>':''}<button id="mMove" class="plain">${Saves.web?'Back up or move':'Copy my save'}</button></div><p>Your game saves by itself. Your garden keeps growing while you are away.</p>${Saves.web?'':'<claude-share></claude-share>'}`,()=>{
+function openMenu(){sheet('Menu',`<button id="mStory" class="go">Your story</button><div class="row"><button id="mMute" class="plain">${S.mute?'Turn sound on':'Turn sound off'}</button><button id="mNew" class="plain">Start over</button></div><div class="tool"><h3>Difficulty: ${keen()?'challenging':'relaxed'}</h3><p>${keen()?'Plants give less warning before they look round, rare ones fight back, and gophers come in gangs and chew through wire.':'Plants give plenty of warning, lifts are generous, and gophers come one at a time.'}</p><button id="mMode" class="plain">Switch to ${keen()?'relaxed':'challenging'}</button></div><div class="tool"><h3>Quiet garden</h3><p>A separate, very big garden with no goals, no battles and nothing to protect. This game waits for you.</p><button id="mCozy" class="go">Visit the quiet garden</button></div><div class="row">${Saves.web?'<button id="mWho" class="plain">Change player</button>':''}<button id="mMove" class="plain">${Saves.web?'Back up or move':'Copy my save'}</button></div><p>Your game saves by itself. Your garden keeps growing while you are away.</p>${Saves.web?'':'<claude-share></claude-share>'}`,()=>{
   if(Saves.web)$('mWho').onclick=Saves.players;$('mMove').onclick=Saves.move;
   $('mCozy').onclick=()=>{shut();quiet()};$('mMode').onclick=()=>{S.mode=keen()?'easy':'keen';raid=0;save();hud();openMenu()};
-  $('mMute').onclick=()=>{S.mute=!S.mute;save();openMenu()};
+  $('mStory').onclick=openStory;$('mMute').onclick=()=>{S.mute=!S.mute;save();openMenu()};
   $('mNew').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){const m=S.mode;G=null;raid=0;gNext=GOPHER.first;adopt({...fresh(S.gen+1),mode:m});save();rustles=[];shut();toast('A fresh start.')}else{b.dataset.sure=1;b.textContent='Tap again to erase this game'}}})}
 
 // ---------- meeting a plant ----------
@@ -562,22 +563,69 @@ function paintFight(dt){const c=fg;B.t+=dt;if(B.phase==='say'&&!sheetOpen&&(B.wa
 $('fightBox').onclick=e=>{if(B&&B.phase==='say'&&!e.target.closest('button'))B.wait=0};$('fDone').onclick=leaveFight;
 
 // ---------- heads-up display ----------
-function goal(){const n=found(S),has=k=>S.tools[k];const t=TOOLS.find(t=>!has(t.id)&&(S.seen.moonbell?['shears','bridge','lantern','key','waders','ladder']:['shears','bridge','lantern']).includes(t.id));
-  if(G&&G.state!=='run')return guarded()?'A gopher is coming, but that bed is protected':wrenComes()?`A gopher is after your garden. ${HELPER.name} is on the way`:'A gopher is after your garden! Shoo it away';
+// Each step of the story works out what is still missing: {text, to} with to = where to go, in tiles.
+const reach=a=>!GATES.some(g=>g.id===a&&!S.gates[a])&&(!AREAS[a]?.coast||!!S.gates.coast);
+const nearestOf=L=>L.reduce((b,q)=>!b||Math.hypot(q[0]-P.x,q[1]-P.y)<Math.hypot(b[0]-P.x,b[1]-P.y)?q:b,null);
+const HOME=[14,19.4], BENCH=[16.5,19.6];
+// the nearest grass where a plant you want could be: a rustle if there is one, any clump if not
+function grassFor(ok){const r=rustles.filter(r=>!r.bold&&ok(PLANT[r.id])&&reach(r.area));if(r.length)return nearestOf(r.map(r=>[r.x,r.y]));
+  const A=[...new Set(PLANTS.filter(p=>!p.from&&ok(p)&&reach(p.area)).map(p=>p.area))];return nearestOf(A.flatMap(a=>patchTiles[a].map(o=>[o.x,o.y])))}
+const unmet=p=>!p.from&&!S.seen[p.id];
+const sayPart=k=>PART_SAY[k]||'a '+PARTS[k].toLowerCase(), giver=k=>FOLK.find(f=>f.quests.some(q=>q.give?.[k])), WANTS={spring:unmet,handle:unmet,rope:p=>p.id==='buttoncap',strap:p=>p.area==='dunes'&&!S.seen[p.id],line:p=>p.id==='pearlpod'};
+function needsOf(t){const L=[];
+  for(const[k,n]of Object.entries(t.need)){const have=Math.min(n,S.parts[k]||0),item={label:PARTS[k]+(n>1?` ${have} of ${n}`:''),ok:have>=n};L.push(item);if(item.ok)continue;const f=giver(k);
+    if(!f){const o=FINDS.map((q,i)=>({q,i})).filter(({q,i})=>q[0]===k&&!S.got[i]);item.text=`Look for ${sayPart(k)} ${PART_AT[k]}${n>1?` (${have} of ${n})`:''}`;item.to=nearestOf(o.filter(({q})=>reach(areaAt(q[1],q[2]))).map(({q})=>[q[1]+.5,q[2]+.7]))}
+    else{const q=f.quests.find(q=>q.give?.[k]);if(q.done(S)){item.text=`See ${f.name}, who has ${sayPart(k)} for you`;item.to=[f.x,f.y]}
+      else{item.text={spring:'Catch 3 kinds of plant, then see Mabel',rope:'Catch a Buttoncap in Bramblewood, then see Otto',handle:'Catch 9 kinds of plant, then see Juniper',strap:'Catch all 3 plants of the Whistling Dunes, then see Isla',line:'Catch a Pearlpod in the Tidepools, then see Marlow'}[k]+` (${q.prog(S).toLowerCase().replace('buttoncap','Buttoncap').replace('pearlpod','Pearlpod')})`;item.to=grassFor(WANTS[k])||[f.x,f.y]}}}
+  if(keen())for(const[k,n]of Object.entries(t.flowers||{})){const have=Math.min(n,S.cut[k]||0),nm=PLANT[k].name;L.push({label:S.seen[k]?`Cut ${nm} ${have} of ${n}`:'A flower you have not met',ok:have>=n,text:S.seen[k]?`Grow and pick ${nm} (${have} of ${n})`:`Catch ${aName(PLANT[k]).toLowerCase().slice(0,2).trim()} ${nm} ${IN[PLANT[k].area]}`,to:S.seen[k]?HOME:grassFor(p=>p.id===k)})}
+  L.push({label:`Petals ${Math.min(S.petals,t.petals)} of ${t.petals}`,ok:S.petals>=t.petals,text:`Pick petals from your garden (${S.petals} of ${t.petals})`,to:HOME});return L}
+const stepDone=q=>q.id==='first'?found(S)>0&&(S.planted||found(S)>2):q.plant?!!S.seen[q.plant]:!!S.gates[q.id];
+// What to do next: {name, why, text, to, needs, extra}. extra = the story is over and this is a side goal.
+function nextStep(){for(const c of STORY)for(const q of c.steps){if(stepDone(q))continue;const o={step:q,chapter:c,name:q.name,why:q.why,needs:[]};
+    if(q.id==='first'){const has=Object.values(S.bag).some(v=>v>0);return Object.assign(o,has?{text:'Plant your find in a bed beside your house',to:[11.5,20.6]}:{text:'Walk into the rustling grass west of your house',to:grassFor(p=>p.area==='lanes')})}
+    if(q.plant)return Object.assign(o,{text:`Find the ${PLANT[q.plant].name} ${IN[PLANT[q.plant].area]}${q.plant==='beaconbloom'?', at night':''}`,to:grassFor(p=>p.id===q.plant)});
+    const g=GATES.find(g=>g.id===q.id),t=TOOLS.find(t=>t.id===q.tool);if(S.tools[t.id])return Object.assign(o,{text:{woods:'Cut the brambles on the road north',isle:'Bridge the water at the end of the east road',hollow:'Take the lantern to the dark path in Bramblewood',coast:'Unlock the old gate at the east end of Humming Meadow',tide:'Wade through the shallows east of Tidewick',cliffs:'Hang the rope ladder at the cliff north of Tidewick'}[q.id],to:[g.x,g.y]});
+    o.tool=t;o.needs=needsOf(t);const m=o.needs.find(n=>!n.ok);return Object.assign(o,m?{text:m.text,to:m.to}:{text:`Build the ${t.name.toLowerCase()} at your workbench`,to:BENCH})}
+  const x=extras().find(x=>!x.done&&x.text);return x?{extra:1,name:x.name,why:'',text:x.text,to:x.to,needs:[]}:{extra:1,name:'Everything is done',why:'',text:'You have done everything there is, for now!',to:null,needs:[]}}
+// things to do beside the story
+function extras(){const L=[];
+  for(const f of FOLK){if(f.x>=W0&&!S.gates.coast)continue;const q=f.quests[S.q[f.id]||0];if(q&&(q.done(S)||S.ended2))L.push({name:q.done(S)?`${f.name} has a reward for you`:`Help ${f.name}`,note:q.done(S)?(q.petals?q.petals+' petals':'Go and say hello'):q.prog(S),text:q.done(S)?`See ${f.name} for your reward`:null,to:[f.x,f.y]})}
+  const wild=PLANTS.filter(unmet),mix=PLANTS.filter(p=>p.from&&!S.seen[p.id]),w=wild.find(p=>reach(p.area)&&canShow(p))||wild.find(p=>reach(p.area));
+  L.push({name:'Fill the field guide',note:`${found(S)} of ${PLANTS.length} found`,done:!wild.length&&!mix.length,text:w?`Find ${wild.length} more wild plant${wild.length>1?'s':''}: try ${IN[w.area].replace(/^(in|on) (the )?/,'')}${w.when?' '+WHEN[w.when]:''}`:mix.length?`Grow a new plant: put ${PLANT[mix[0].from[0]].name} beside ${PLANT[mix[0].from[1]].name}, next to an empty bed`:null,to:w?grassFor(p=>p.id===w.id):HOME});
+  const rib=FOLK.filter(f=>S.wins[f.id]).length,foe=FOLK.find(f=>!S.wins[f.id]&&(f.x<W0||S.gates.coast));L.push({name:'Win a ribbon from every neighbour',note:`${rib} of ${FOLK.length} won`,done:rib===FOLK.length,text:foe?`Battle ${foe.name} for a ribbon`:null,to:foe&&[foe.x,foe.y+.6]});
+  if(S.gates.woods){const l=LAND.filter(l=>!S.land[l.id]&&(l.id!=='shore'||S.gates.coast)).sort((a,b)=>a.petals-b.petals)[0];L.push({name:'Buy more land to grow on',note:`${Object.keys(S.land).length} of ${LAND.length} bought`,done:!l,text:l&&S.petals>=l.petals?`Buy ${l.name}, south of ${l.id==='shore'?'Tidewick':'Humming Meadow'}`:null,to:l&&[l.gate[1],FENCE_Y+1.2]})}
+  return L}
+// a new thing gets the top line for a while, then the story has it back
+const NEWS=[['fight',()=>found(S)>=5&&!S.fights,'New: challenge Mabel to a plant battle, or open Team'],
+  ['land',()=>!S.landSeen&&!Object.keys(S.land).length&&S.gates.woods&&S.petals>=LAND[0].petals,'New: there is land for sale at the south end of Humming Meadow'],
+  ['cook',()=>!S.cookSeen&&!S.made&&Object.values(S.cut).reduce((a,b)=>a+b,0)>=20,'New: turn flowers into things to sell, at your workbench']], newsAt={};
+function news(){for(const[k,on,t]of NEWS){if(S.told[k]||!on())continue;newsAt[k]??=clock;if(clock-newsAt[k]>30){S.told[k]=1;continue}return t}}
+function goal(){if(G&&G.state!=='run')return guarded()?'A gopher is coming, but that bed is protected':wrenComes()?`A gopher is after your garden. ${HELPER.name} is on the way`:'A gopher is after your garden! Shoo it away';
   if(S.hole.some(Boolean))return 'Fill in the hole the gopher left in your garden';
-  if(!n)return 'Walk into the rustling grass west of your house';
-  if(!S.planted&&Object.values(S.bag).some(v=>v>0))return 'Plant your find in a bed beside your house';
-  if(n>=5&&!S.fights)return 'New: challenge Mabel to a plant battle, or open Team';
-  if(!S.landSeen&&!Object.keys(S.land).length&&S.gates.woods&&S.petals>=LAND[0].petals)return 'New: there is land for sale at the south end of Humming Meadow';
-  if(!S.cookSeen&&!S.made&&Object.values(S.cut).reduce((a,b)=>a+b,0)>=20)return 'New: turn flowers into things to sell, at your workbench';
-  for(const g of GATES)if(has(g.tool)&&!S.gates[g.id])return {woods:'Cut the brambles on the road north',isle:'Bridge the water at the end of the east road',hollow:'Take the lantern to the dark path in Bramblewood',coast:'Unlock the old gate at the east end of Humming Meadow',tide:'Wade through the shallows east of Tidewick',cliffs:'Hang the rope ladder at the cliff north of Tidewick'}[g.id];
-  if(!S.seen.moonbell&&S.gates.hollow)return 'Find the Moonbell in Moon Hollow';
-  if(t){const miss=Object.entries(t.need).filter(([k,v])=>(S.parts[k]||0)<v);
-    const fl=keen()&&Object.entries(t.flowers||{}).find(([k,v])=>(S.cut[k]||0)<v);if(!miss.length&&fl)return S.seen[fl[0]]?`Grow and pick ${PLANT[fl[0]].name} for the ${t.name.toLowerCase()} (${S.cut[fl[0]]||0} of ${fl[1]})`:`Find ${PLANT[fl[0]].name} in ${AREAS[PLANT[fl[0]].area].name} for the ${t.name.toLowerCase()}`;
-    if(!miss.length)return S.petals<t.petals?`Pick petals from your garden: ${S.petals} of ${t.petals} for the ${t.name.toLowerCase()}`:`Build the ${t.name.toLowerCase()} at your workbench`;
-    const k=miss[0][0];return {spring:`Meet 3 kinds of plant, then see Mabel (${Math.min(3,n)} of 3)`,blade:`Look for rusty blades in Orchard Lanes and Humming Meadow (${S.parts.blade||0} of 2)`,plank:`Look for oak planks in Bramblewood (${S.parts.plank||0} of 3)`,rope:'Find a Buttoncap for Otto the mender',glass:'Look for a glass pane on Lily Isle',wick:'Look for a brass wick on Lily Isle',handle:`Meet 9 kinds of plant, then see Juniper (${Math.min(9,n)} of 9)`,keyhalf:`Look for half keys on Lily Isle and in Moon Hollow (${S.parts.keyhalf||0} of 2)`,boot:`Look for rubber boots around Tidewick (${S.parts.boot||0} of 2)`,strap:'Meet all 3 dune plants, then see Isla the baker',rung:`Look for driftwood rungs by the sea (${S.parts.rung||0} of 3)`,line:'Find a Pearlpod in the Tidepools for Marlow'}[k]}
-  if(!S.seen.beaconbloom)return 'Find the Beaconbloom on the Lighthouse Cliffs, at night';
-  return n<PLANTS.length?`Fill the field guide: ${n} of ${PLANTS.length}`:'You found every plant there is!'}
+  return playing&&news()||nextStep().text}
+function openStory(){const n=nextStep(),at=n.step&&STORY.indexOf(n.chapter),over=!n.step;
+  sheet('Your story',`<div class="tool special"><h3>${over?'The story so far is finished':'Next: '+n.name}</h3>${n.why?`<p>${n.why}</p>`:''}${over?`<p>You found the Moonbell and lit the lighthouse. Here is something else to do.</p>`:''}<p><b>${n.text}.</b></p>
+   ${n.needs.length?`<p>For the ${n.tool.name.toLowerCase()} you need:</p><ul>${n.needs.map(q=>`<li class="${q.ok?'ok':''}">${q.ok?'✓ ':''}${q.label}</li>`).join('')}</ul>`:''}
+   ${n.to?`<div class="row"><button id="stMap" class="go">Show me on the map</button><button id="stArrow" class="plain">${S.noArrow?'Show the arrow':'Hide the arrow'}</button></div>`:''}</div>`
+  +STORY.map((c,i)=>!over&&i>at?`<div class="tool"><h3>Chapter ${i+1}</h3><p>Starts when you finish chapter ${i}.</p></div>`:`<div class="tool ${over||i<at?'have':''}"><h3>Chapter ${i+1}: ${c.name}</h3><p>${c.about}</p><ol class="steps">${c.steps.map(q=>stepDone(q)?`<li class="ok">${q.name}</li>`:q===n.step?`<li class="now">${q.name}</li>`:'<li class="later">Not yet known</li>').join('')}</ol></div>`).join('')
+  +`<h3>When you feel like it</h3><ul class="extras">${extras().map(x=>`<li class="${x.done?'ok':''}"><span>${x.name}</span><small>${x.done?'Done':x.note}</small></li>`).join('')}</ul>`,()=>{
+    if(n.to){$('stMap').onclick=()=>openMap(null,n.to[0]>=W0);$('stArrow').onclick=()=>{S.noArrow=!S.noArrow;save();openStory()}}})}
+
+// ---------- the arrow that leads the way ----------
+// Follows the paths you can really walk: a flood fill from where you stand, a few times a second at most.
+let guide=null,guideT=0;
+function findWay(to){const sx=Math.floor(P.x),sy=Math.floor(P.y),from=new Int32Array(W*H).fill(-1),Q=[World.at(sx,sy)];from[Q[0]]=Q[0];let best=Q[0],bd=1e9;
+  for(let q=0;q<Q.length;q++){const k=Q[q],x=k%W,y=(k-x)/W,d=Math.hypot(x+.5-to[0],y+.5-to[1]);if(d<bd-.01){bd=d;best=k}if(d<.8)break;
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=y+b;if(u<0||v<0||u>=W||v>=H)continue;const n=World.at(u,v);if(from[n]<0&&!World.solid[n]){from[n]=k;Q.push(n)}}}
+  const way=[];for(let k=best;k!==from[k];k=from[k])way.push(k);const k=way[Math.max(0,way.length-5)];return k===undefined?null:[k%W+.5,Math.floor(k/W)+.6]}
+function lead(dt){if((guideT-=dt)>0)return;guideT=.4;if(S.noArrow||busy()||G||S.hole.some(Boolean)){guide=null;return}
+  let to=nextStep().to;if(!to){guide=null;return}if(S.far&&(to[0]>=W0)!==(P.x>=W0))to=[POSTS[P.x>=W0?1:0][0],POSTS[P.x>=W0?1:0][1]+.5];
+  guide=Math.hypot(to[0]-P.x,to[1]-P.y)<1.6?{to}:{to,via:findWay(to)}}
+function drawLead(s,seen){if(!guide)return;cx.setTransform(1,0,0,1,0,0);const u=s/T,px=x=>(x-cam.x)*s,py=y=>(y-cam.y)*s;
+  const chev=(x,y,a,k)=>{cx.save();cx.translate(x,y);cx.rotate(a);cx.scale(k,k);shape(cx,PEN,'M15 0L-9-14L-3 0L-9 14Z');shape(cx,'#ffd23f','M11 0L-5-9L-.5 0L-5 9Z');cx.restore()};
+  if(seen(guide.to[0],guide.to[1],0))chev(px(guide.to[0]),py(guide.to[1]-1.9)+Math.sin(clock*4)*5*u,Math.PI/2,u*1.1);
+  if(guide.via){const a=Math.atan2(guide.via[1]-P.y,guide.via[0]-P.x);guide.a=lastLead+=Math.atan2(Math.sin(a-lastLead),Math.cos(a-lastLead))*.12;const r=(1.45+Math.sin(clock*4)*.1)*s;chev(px(P.x)+Math.cos(guide.a)*r,py(P.y-.55)+Math.sin(guide.a)*r,guide.a,u*1.15)}}
+let lastLead=0;
 let shown='';function hud(){$('nFound').textContent=found(S);$('nAll').textContent='/'+PLANTS.length;$('sky').textContent=phase()+(S.rain.on?', rain':'');$('nPetal').textContent=S.petals;const g=goal();if(g!==shown)$('goal').textContent=shown=g}
 function toast(s){const p=document.createElement('p');p.textContent=s;$('toasts').append(p);while($('toasts').children.length>2)$('toasts').firstChild.remove();setTimeout(()=>p.remove(),2200+s.length*45)}
 
@@ -593,7 +641,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)return shut();if(b
 addEventListener('keyup',e=>{const k=KM[e.key]||KM[e.key.toLowerCase()];if(k)keys[k]=false});
 addEventListener('blur',stop);addEventListener('resize',()=>{size();if(M)meetSize();if(B)fightSize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)save()}else if(playing){const away=(Date.now()-S.t)/1000;if(away>3){growAll(Math.min(away,259200));awayWork(away);S.t=Date.now()}}});
-$('gRun').onclick=runHome;$('gSend').onclick=sendWren;$('gBack').onclick=runBack;$('rake').onclick=()=>setRake(!raking);$('act').onclick=()=>{if(!busy())cur?.go()};$('bBag').onclick=openBag;$('bTeam').onclick=openTeam;$('bGuide').onclick=$('bGuide2').onclick=openGuide;$('bMap').onclick=openMap;$('bMenu').onclick=openMenu;$('shClose').onclick=$('shade').onclick=shut;$('mLift').onpointerdown=e=>{e.preventDefault();pull()};$('bStop').onclick=pull;$('bStop').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pull()}};$('mDone').onclick=leave;
+$('goal').onclick=openStory;$('gRun').onclick=runHome;$('gSend').onclick=sendWren;$('gBack').onclick=runBack;$('rake').onclick=()=>setRake(!raking);$('act').onclick=()=>{if(!busy())cur?.go()};$('bBag').onclick=openBag;$('bTeam').onclick=openTeam;$('bGuide').onclick=$('bGuide2').onclick=openGuide;$('bMap').onclick=openMap;$('bMenu').onclick=openMenu;$('shClose').onclick=$('shade').onclick=shut;$('mLift').onpointerdown=e=>{e.preventDefault();pull()};$('bStop').onclick=pull;$('bStop').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pull()}};$('mDone').onclick=leave;
 const wake=()=>{if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 function quiet(){wake();stop();if(playing)save();const from=Date.now();$('title').hidden=true;$('hud').hidden=true;$('toasts').innerHTML='';
   Cozy.open({sfx,sheet,shut,known:()=>Object.keys(S.seen),muted:()=>S.mute,mute:()=>{S.mute=!S.mute;save()},left:()=>{if(playing){const a=Math.min(259200,(Date.now()-from)/1000);growAll(a);awayWork(a);save();$('hud').hidden=false;hud()}else $('title').hidden=false}})}
@@ -646,9 +694,10 @@ function draw(){cx.setTransform(1,0,0,1,0,0);const s=Z*dpr*T,w=vw/Z/T,h=vh/Z/T;
   cx.setTransform(s/T,0,0,s/T,-cam.x*s,-cam.y*s);
   for(const b of bits)petals(cx,b.x*T,b.y*T,4,0,7*b.t,2.6*b.t,b.f,b.t*5);
   sky(s,seen);
-  if(dusk>.01){cx.setTransform(dpr,0,0,dpr,0,0);const x=(P.x-cam.x)*s/dpr,y=(P.y-.5-cam.y)*s/dpr,g=cx.createRadialGradient(x,y,T*Z*1.3,x,y,T*Z*(pal('light')?8:5));g.addColorStop(0,'rgba(255,190,80,.07)');g.addColorStop(1,`rgba(20,8,52,${.74*dusk})`);cx.fillStyle=g;cx.fillRect(0,0,vw,vh)}}
+  if(dusk>.01){cx.setTransform(dpr,0,0,dpr,0,0);const x=(P.x-cam.x)*s/dpr,y=(P.y-.5-cam.y)*s/dpr,g=cx.createRadialGradient(x,y,T*Z*1.3,x,y,T*Z*(pal('light')?8:5));g.addColorStop(0,'rgba(255,190,80,.07)');g.addColorStop(1,`rgba(20,8,52,${.74*dusk})`);cx.fillStyle=g;cx.fillRect(0,0,vw,vh)}
+  drawLead(s,seen)}
 function tick(dt){clock+=dt;music();if(Cozy.on)return Cozy.tick(dt);if(playing){helper(dt);handsWork(dt);if(!sheetOpen)weather(dt)}if(M){paintMeet(dt)}else if(B){paintFight(dt)}else{
-    if(!busy())walk(dt);if(!busy())gophers(dt);gopherBar(dt);const c=camTarget(),k=1-Math.exp(-dt*7);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;dusk+=((areaAt(P.x,P.y)==='hollow'?1:0)-dusk)*k*.5;
+    if(!busy())walk(dt);if(!busy())gophers(dt);gopherBar(dt);lead(dt);const c=camTarget(),k=1-Math.exp(-dt*7);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;dusk+=((areaAt(P.x,P.y)==='hollow'?1:0)-dusk)*k*.5;
     for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=7*dt;b.t-=dt*1.3}for(let i=bits.length;i--;)if(bits[i].t<=0)bits.splice(i,1);
     cur=busy()?null:nearest();const a=$('act');a.hidden=!cur;if(cur&&a.textContent!==cur.label)a.textContent=cur.label;
     if(!M&&!B)draw()}
@@ -661,7 +710,7 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;requestAnimatio
 window.claude?.hot?.snapshot?.(()=>({save:S,playing}));
 function boot(d){size();const s=good(d?.save)?d.save:load();if(s)adopt(s);for(let i=0;i<5;i++)spawn();hud();if(d?.playing)$('bPlay').click();connect();requestAnimationFrame(frame)}
 document.fonts?.ready?.then(()=>sprites.clear());
-window.game={gardens,getP,setP,openLand,openKitchen,using,start,brew,talkHand,hs,handsWork,choosePlant,pickBed,bed,specialOrder,fav,route,quiet,B:()=>B,suggest,rivalFight,wildFight,choose,train,openTeam,lvl,settle,raid:()=>raid,flee,hired:()=>wr,helper,canShow,openOrders,openShop,openRest,openTravel,putDown,setRake,phase,night,get S(){return S},P,rustles:()=>rustles,meetNow:id=>meet({id}),M:()=>M,tick,hit,adopt,fresh,growAll,actions,sneak,treat,lift,pull,leave,talk,save,goal,markAt,gopherCome,gophers,guardOf,G:()=>G,next:v=>gNext=v,wr,awayWork,talkWren,hint};
+window.game={nextStep,extras,openStory,findWay,guide:()=>guide,gardens,getP,setP,openLand,openKitchen,using,start,brew,talkHand,hs,handsWork,choosePlant,pickBed,bed,specialOrder,fav,route,quiet,B:()=>B,suggest,rivalFight,wildFight,choose,train,openTeam,lvl,settle,raid:()=>raid,flee,hired:()=>wr,helper,canShow,openOrders,openShop,openRest,openTravel,putDown,setRake,phase,night,get S(){return S},P,rustles:()=>rustles,meetNow:id=>meet({id}),M:()=>M,tick,hit,adopt,fresh,growAll,actions,sneak,treat,lift,pull,leave,talk,save,goal,markAt,gopherCome,gophers,guardOf,G:()=>G,next:v=>gNext=v,wr,awayWork,talkWren,hint};
 Saves.ready({sheet,shut,save:()=>{if(playing)save();if(Cozy.on)Cozy.save()},town:()=>S,garden:Cozy.copy,goodTown:good,goodGarden:Cozy.good,begun:()=>playing||!!load()||!!Cozy.copy()});
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }

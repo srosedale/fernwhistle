@@ -104,6 +104,27 @@ const FINDS = [
   ['keyhalf',33,10],['keyhalf',38,21],['boot',47,20],['boot',59,30],['rung',84,20],['rung',80,26],['rung',54,36]
 ];
 
+const IN = {lanes:'in Orchard Lanes', meadow:'in Humming Meadow', woods:'in Bramblewood', isle:'on Lily Isle', hollow:'in Moon Hollow', dunes:'in the Whistling Dunes', tide:'in the Tidepools', cliffs:'on the Lighthouse Cliffs'};
+// Parts in a sentence, where adding "a" is not enough.
+const PART_SAY = {blade:'rusty blades', plank:'oak planks', keyhalf:'the two halves of a key', boot:'rubber boots', rung:'driftwood rungs', line:'some ship line'};
+// Where to look for each loose part, for the story page.
+const PART_AT = {blade:'in Orchard Lanes and Humming Meadow', plank:'in Bramblewood', glass:'on Lily Isle', wick:'on Lily Isle',
+  keyhalf:'on Lily Isle and in Moon Hollow', boot:'around Tidewick', rung:'by the sea'};
+// The story, step by step. A step with a tool needs it built and used at its gate; one with a plant needs it found.
+const STORY = [
+  {name:'The flower that rings', about:'Somewhere past the brambles grows a flower that rings when the moon rises.', steps:[
+    {id:'first', name:'Bring home your first plant', why:'Something is rustling in the tall grass west of your house. Catch it and plant it in a bed.'},
+    {id:'woods', tool:'shears', name:'Cut a way into Bramblewood', why:'Thick brambles block the road north. Garden shears would cut them.'},
+    {id:'isle', tool:'bridge', name:'Cross to Lily Isle', why:'Something rustles on the island at the end of the east road. A bridge would reach it.'},
+    {id:'hollow', tool:'lantern', name:'Light the way into Moon Hollow', why:'The dark path starts in Bramblewood. Nobody goes in without a lantern.'},
+    {id:'moonbell', plant:'moonbell', name:'Find the Moonbell', why:'It hides in the tall grass of Moon Hollow. It is rare, so keep looking.'}]},
+  {name:'The dark lighthouse', about:'The lighthouse at Tidewick went dark years ago. They say a flower used to light it.', steps:[
+    {id:'coast', tool:'key', name:'Open the old gate', why:'It stands at the east end of Humming Meadow, on the road to the sea.'},
+    {id:'tide', tool:'waders', name:'Wade out to the Tidepools', why:'The shallows east of Tidewick are too cold for shoes.'},
+    {id:'cliffs', tool:'ladder', name:'Climb the Lighthouse Cliffs', why:'The cliff is north of Tidewick. A rope ladder would get you up.'},
+    {id:'beacon', plant:'beaconbloom', name:'Find the Beaconbloom', why:'It only comes out at night, up on the Lighthouse Cliffs. Rest at the inn to skip to nightfall.'}]}
+];
+
 const FOLK = [
   {id:'mabel', name:'Mabel', x:26.5,y:19.2, hat:'#ef5d60', coat:'#fff1d6', skin:'#f0c39a',
    quests:[
@@ -119,7 +140,7 @@ const FOLK = [
    quests:[
     {ask:'I am writing the field guide, but I keep getting lost. Bring me notes on 9 kinds of plant and you can have my old lantern handle.',done:s=>found(s)>=9,prog:s=>found(s)+' of 9 kinds found',give:{handle:1},thanks:'Nine pages! Here is the handle. Moon Hollow is far too dark without a lantern.'},
     {ask:'One page is still blank: a flower that rings when the moon rises. Will you find the Moonbell?',done:s=>!!s.seen.moonbell,prog:()=>'Moonbell not found yet',petals:40,thanks:'I heard it. I really heard it. Thank you.'}],
-   chat:'Every plant has a favourite kind of care. The guide writes it down once you have met one.'},
+   chat:'Every plant has a habit and a favourite treat. The guide writes them down once you have met one.'},
   {id:'isla', name:'Isla', x:69.6,y:19.4, hat:'#ffb703', coat:'#ef7f6b', skin:'#a86b48',
    quests:[
     {ask:'Welcome to Tidewick! I bake with whatever the dunes give me. Meet all 3 dune plants and I will find you a good leather strap.',done:s=>['dunella','thriftle','rollo'].every(k=>s.seen[k]),prog:s=>['dunella','thriftle','rollo'].filter(k=>s.seen[k]).length+' of 3 dune plants found',give:{strap:1},thanks:'You found Rollo standing still? Here is the strap. It will hold a pair of waders up nicely.'},
