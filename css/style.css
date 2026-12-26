@@ -201,3 +201,5 @@ input,textarea{border:var(--pen);border-radius:var(--edge)}#sheet .big{justify-s
 .card b,.card .nm{font-size:18px;line-height:1.05}.tool b,.order b{font-size:19px}
 #cozy{background:#a9cc80}
 button.card{font-size:18px;line-height:1.05}button.card small{font-size:13px}p b,li b{font-size:1.2em;line-height:1}
+#gBar{display:flex;justify-content:center;gap:8px;margin-top:8px}#gBar button{font-size:20px;min-height:44px;padding:6px 16px}#gSend,#gBack{background:rgba(255,253,246,.95)}
+@media(max-height:560px){#place{top:44%}}

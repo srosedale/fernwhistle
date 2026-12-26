@@ -162,9 +162,9 @@ const GOPHER = {
 const HELPER = {
   name:'Wren', x:19.5, y:20.6, hat:'#4fa35c', coat:'#ffd98a', skin:'#d9a07a', hair:'#3a2430',
   steps:[
-    {petals:25, name:'Picking and watering', job:'Picks petals from every bloom, keeping one from each as wages. Also waters dry beds and fills in holes.'},
+    {petals:25, name:'Picking and watering', job:'Picks petals from every bloom, keeping one from each as wages. Also waters dry beds, fills in holes, and shoos a gopher when you ask.'},
     {petals:40, name:'Compost and quick boots', job:'Works much faster, and composts every plant after picking it so it blooms again in two thirds of the time.'},
-    {petals:60, name:'Deliveries and gopher watch', job:'Takes cut flowers to anyone on the orders board who wants them. Also shoos gophers and replants what they dig up.'}],
+    {petals:60, name:'Deliveries and gopher watch', job:'Takes cut flowers to anyone on the orders board who wants them. Also shoos gophers without being asked, and replants what they dig up.'}],
   walk:2.2, work:1.5,            // tiles per second, seconds per job
   quick:1.8, compost:1.5,        // from the second step: speed and growth boosts
   deliver:45,                    // seconds between deliveries

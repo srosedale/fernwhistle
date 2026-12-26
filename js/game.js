@@ -12,7 +12,7 @@ const weight=s=>s.gen*1e6+found(s)*1000+blooms(s)*300+Object.keys(s.tools).lengt
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return good(s)?s:null}catch{return null}};
 function save(){if(Saves.locked)return;S.t=Date.now();dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 const keen=()=>S.mode!=='easy';
-function adopt(s){awayNote=0;S={...fresh(),...JSON.parse(JSON.stringify(s))};if(!s.wireV)S.wire=S.wire.map(w=>w?KEEN.wireLasts:0);layBeds(S.plots.length);layLand(S.land);shutGates();for(const g of GATES)if(S.gates[g.id])openGate(g);chunks.clear();
+function adopt(s){awayNote=0;cameFrom=null;S={...fresh(),...JSON.parse(JSON.stringify(s))};if(!s.wireV)S.wire=S.wire.map(w=>w?KEEN.wireLasts:0);layBeds(S.plots.length);layLand(S.land);shutGates();for(const g of GATES)if(S.gates[g.id])openGate(g);chunks.clear();
   const away=Math.min(Math.max(0,(Date.now()-S.t)/1000),86400*3);for(const h of HANDS)Object.assign(hs[h.id],{x:h.x,y:h.y,job:null,path:[]});growAll(away);awayWork(away);P.x=S.x;P.y=S.y;if(hit(P.x,P.y)){P.x=14;P.y=19.4}snapCam();
   $('bPlay').textContent=found(S)||S.x!==14?'Continue':'Start exploring';hud()}
 async function connect(){try{
@@ -91,9 +91,20 @@ const PINS=[{x:10,name:'second from the house'},{x:12,name:'closest to the house
 const half=i=>PINS.findIndex(p=>World.plots[i].x===p.x||World.plots[i].x===p.x-1), bedAt=i=>[World.plots[i].x+.5,World.plots[i].y+.8];
 const guardOf=i=>S.wire[i]?'wire':[i,...beside(i)].some(j=>S.plots[j]&&PLANT[S.plots[j].id].guard&&S.plots[j].g>=GROW)?'plant':S.pin[half(i)]>0?'pin':null;
 function gopherCome(more,gang=1){const L=S.plots.map((p,i)=>p?i:-1).filter(i=>i>=0);if(!L.length)return;const i=L[Math.floor(Math.random()*L.length)],[x,y]=bedAt(i);
-  G={i,x:Math.max(2.2,x-6),y:y+1.6,state:'travel',t:0,up:0,mood:'dig'};S.goph++;sfx.rustle();if(!more)toast(gang>1?`A gang of ${gang} gophers is heading for your garden!`:S.goph===1?'Something is tunnelling to your garden! Get beside it and press Shoo.':'A gopher is heading for your garden!');hud()}
+  G={i,x:Math.max(2.2,x-6),y:y+1.6,state:'travel',t:0,up:0,mood:'dig'};S.goph++;sfx.rustle();if(!more)toast(gang>1?`A gang of ${gang} gophers is heading for your garden!`:S.goph===1?'Something is tunnelling to your garden! Shoo it before it digs up a plant.':'A gopher is heading for your garden!');hud()}
 function gopherRun(){G.state='run';G.t=0;G.mood='scared';note(1300,.12,.08,'square');note(1700,.15,.07,'square',.09)}
 function shoo(){if(!G||G.state==='run')return;S.petals+=GOPHER.reward;gopherRun();puff(G.x,G.y-.3,'#96604a');toast(`Shoo! It dropped ${GOPHER.reward} petals.`+(S.goph===1?' Your workbench has ideas for keeping gophers out.':''));save();hud()}
+// Far from home, buttons at the top offer a quick run to the bed (and back again after), or to send the gardener.
+let cameFrom=null;
+const wrenComes=()=>!!G&&G.state!=='run'&&S.help>0&&(!!G.asked||S.help>2&&!S.rest), guarded=()=>G.state==='travel'&&!!guardOf(G.i);
+const farOff=()=>!!G&&G.state!=='run'&&!guarded()&&Math.hypot(G.x-P.x,G.y-P.y)>7;
+function jump(x,y,dir){setRake(false);stop();P.x=x;P.y=y;P.dir=dir;trail.length=0;snapCam();sfx.step();save();hud()}
+function runHome(){if(!farOff())return;const[x,y]=bedAt(G.i),at=[[0,1],[0,-1.4],[1.1,.8],[-1.1,.8],[1.1,0],[-1.1,0]].map(([a,b])=>[x+a,y+b]).find(q=>!hit(...q))||[14,19.4];cameFrom??={x:P.x,y:P.y,area:areaAt(P.x,P.y),t:30};jump(...at,at[1]>y?3:0)}
+function runBack(){if(!cameFrom)return;const b=cameFrom;cameFrom=null;jump(b.x,b.y,0)}
+function sendWren(){if(!farOff())return;if(!S.help)return talkWren();G.asked=true;wr.job=null;sfx.yes();toast(`${HELPER.name} is on the way. ${HELPER.name} keeps any petals the gopher drops.`);hud()}
+function gopherBar(dt){const far=!busy()&&farOff();if(cameFrom&&!G&&!raid&&!busy()&&((cameFrom.t-=dt)<0||Math.hypot(cameFrom.x-P.x,cameFrom.y-P.y)<4))cameFrom=null;
+  const back=!busy()&&!!cameFrom&&!G&&!raid,send=far&&!wrenComes();$('gRun').hidden=!far;$('gSend').hidden=!send;$('gBack').hidden=!back;
+  if(send)$('gSend').textContent=(S.help?'Send ':'Hire ')+HELPER.name}
 function gophers(dt){
   if(!G){if(S.plots.filter(Boolean).length<2||!blooms(S))return;if(raid>0)gNext=Math.min(gNext,2.5);gNext-=dt;if(gNext<=0){const[a,b]=keen()?KEEN.gopherEvery:GOPHER.every;gNext=(a+Math.random()*(b-a))*(S.tools.scarecrow?2:1);const more=raid>0;if(more)raid--;else raid=keen()&&S.goph?Math.min(KEEN.gangMax-1,Math.floor(S.plots.filter(Boolean).length/KEEN.gang)):0;gopherCome(more,raid+1)}return}
   G.t+=dt;const p=S.plots[G.i],[bx,by]=bedAt(G.i);
@@ -120,11 +131,11 @@ const newPair=i=>PLANTS.find(h=>h.from&&!S.seen[h.id]&&h.from.includes(getP(i).i
 const promising=i=>!!newPair(i), leaveIt=i=>!!getP(i).keep||!!getP(i).gold||promising(i);
 let toldPair={};function tellPair(i){const h=newPair(i);if(!h||toldPair[h.id]||(g=>g.P.some((p,j)=>!p&&!g.hole[j]))(homeOf(i)))return;if(!h.from.every(f=>homeOf(i).P.some(p=>p&&p.id===f&&stageOf(p)===2)))return;toldPair[h.id]=1;toast(`${i<100?HELPER.name:handFor(i).name} is leaving ${PLANT[h.from[0]].name} and ${PLANT[h.from[1]].name} in bloom. Clear a bed, and something new may sprout there.`)}
 function jobFor(i){const p=getP(i);if(i<100&&S.hole[i])return 'fill';if(!p)return null;if(stageOf(p)===2){if(!leaveIt(i))return 'pick';if(playing&&!sheetOpen&&!M&&!B)tellPair(i);return null}return p.w<=0?'water':null}
-function nextJob(){if(S.help>2&&G&&G.state==='dig')return{i:G.i,k:'shoo'};let b=null,bd=1e9;S.plots.forEach((_,i)=>{const k=jobFor(i);if(!k)return;const d=Math.abs(stopFor(i)-wr.d)-(k==='fill'?8:0);if(d<bd){bd=d;b={i,k}}});return b}
+function nextJob(){if(wrenComes()&&G.state==='dig')return{i:G.i,k:'shoo'};if(S.rest)return null;let b=null,bd=1e9;S.plots.forEach((_,i)=>{const k=jobFor(i);if(!k)return;const d=Math.abs(stopFor(i)-wr.d)-(k==='fill'?8:0);if(d<bd){bd=d;b={i,k}}});return b}
 const wage=p=>bloomPay(p)-1;
 function pickFor(i,compost){const p=getP(i);S.petals+=wage(p);S.cut[p.id]=(S.cut[p.id]||0)+1;S.bloom[p.id]=1;p.g=0;p.f=compost?1:0}
 function doJob({i,k}){const p=S.plots[i],b=World.plots[i],fx=c=>{if(!M)puff(b.x+.5,b.y+.4,c)};
-  if(k==='shoo'){if(G&&G.i===i&&G.state==='dig'){S.petals+=GOPHER.reward;gopherRun();toast(`${HELPER.name} shooed a gopher away.`)}}
+  if(k==='shoo'){if(G&&G.i===i&&G.state==='dig'){if(!G.asked)S.petals+=GOPHER.reward;gopherRun();toast(`${HELPER.name} shooed a gopher away.`)}}
   else if(jobFor(i)!==k)return;
   else if(k==='fill'){const id=S.hole[i];S.hole[i]=0;fx('#96604a');if(S.help>2&&PLANT[id]&&S.bag[id]>0){S.bag[id]--;S.plots[i]={id,g:0,w:WATER_FOR}}}
   else if(k==='pick'){pickFor(i,S.help>1);S.wrenPicked=(S.wrenPicked||0)+1;fx(PLANT[p.id].a)}
@@ -132,9 +143,9 @@ function doJob({i,k}){const p=S.plots[i],b=World.plots[i],fx=c=>{if(!M)puff(b.x+
   save();hud()}
 function stroll(gap,v){const a=onTrack(wr.d);wr.d+=Math.sign(gap)*Math.min(v,Math.abs(gap));const b=onTrack(wr.d),x=b[0]-a[0],y=b[1]-a[1];wr.dir=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);wr.step+=v*4.5}
 let sendT=0;function deliveries(dt){if(S.help<3||sheetOpen||(sendT+=dt)<HELPER.deliver)return;sendT=0;fillOrders();const i=S.orders.findIndex(ready);if(i<0)return;const o=S.orders[i];deliver(i,`${HELPER.name} took ${o.n} ${PLANT[o.id].name} to ${o.who===HELPER.name?'a friend':o.who}. ${o.pay} petals.`)}
-function helper(dt){if(!S.help||S.rest){wr.step=0;return}
-  deliveries(dt);
-  if(!wr.job||(wr.job.k!=='shoo'&&S.help>2&&G&&G.state==='dig')){wr.job=nextJob();wr.t=0}
+function helper(dt){if(!S.help||S.rest&&!wrenComes()){wr.step=0;return}
+  if(!S.rest)deliveries(dt);
+  if(!wr.job||(wr.job.k!=='shoo'&&wrenComes()&&G.state==='dig')){wr.job=nextJob();wr.t=0}
   if(!wr.job){ // nothing to do: wander along the beds and look at them
     if(wr.to===undefined||(wr.idle-=dt)<0){wr.to=stopFor(Math.floor(Math.random()*S.plots.length));wr.idle=6+Math.random()*4}
     const gap=wr.to-wr.d;if(Math.abs(gap)>.05)stroll(gap,1.1*dt);else{wr.step=0;wr.dir=onTrack(wr.d)[1]>19?3:0}return}
@@ -522,7 +533,7 @@ $('fightBox').onclick=e=>{if(B&&B.phase==='say'&&!e.target.closest('button'))B.w
 
 // ---------- heads-up display ----------
 function goal(){const n=found(S),has=k=>S.tools[k];const t=TOOLS.find(t=>!has(t.id)&&(S.seen.moonbell?['shears','bridge','lantern','key','waders','ladder']:['shears','bridge','lantern']).includes(t.id));
-  if(G&&G.state!=='run')return 'A gopher is after your garden! Shoo it away';
+  if(G&&G.state!=='run')return guarded()?'A gopher is coming, but that bed is protected':wrenComes()?`A gopher is after your garden. ${HELPER.name} is on the way`:'A gopher is after your garden! Shoo it away';
   if(S.hole.some(Boolean))return 'Fill in the hole the gopher left in your garden';
   if(!n)return 'Walk into the rustling grass west of your house';
   if(!S.planted&&Object.values(S.bag).some(v=>v>0))return 'Plant your find in a bed beside your house';
@@ -552,7 +563,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)return shut();if(b
 addEventListener('keyup',e=>{const k=KM[e.key]||KM[e.key.toLowerCase()];if(k)keys[k]=false});
 addEventListener('blur',stop);addEventListener('resize',()=>{size();if(M)meetSize();if(B)fightSize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)save()}else if(playing){const away=(Date.now()-S.t)/1000;if(away>3){growAll(Math.min(away,259200));awayWork(away);S.t=Date.now()}}});
-$('rake').onclick=()=>setRake(!raking);$('act').onclick=()=>{if(!busy())cur?.go()};$('bBag').onclick=openBag;$('bTeam').onclick=openTeam;$('bGuide').onclick=$('bGuide2').onclick=openGuide;$('bMap').onclick=openMap;$('bMenu').onclick=openMenu;$('shClose').onclick=$('shade').onclick=shut;$('mLift').onpointerdown=e=>{e.preventDefault();pull()};$('bStop').onclick=pull;$('bStop').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pull()}};$('mDone').onclick=leave;
+$('gRun').onclick=runHome;$('gSend').onclick=sendWren;$('gBack').onclick=runBack;$('rake').onclick=()=>setRake(!raking);$('act').onclick=()=>{if(!busy())cur?.go()};$('bBag').onclick=openBag;$('bTeam').onclick=openTeam;$('bGuide').onclick=$('bGuide2').onclick=openGuide;$('bMap').onclick=openMap;$('bMenu').onclick=openMenu;$('shClose').onclick=$('shade').onclick=shut;$('mLift').onpointerdown=e=>{e.preventDefault();pull()};$('bStop').onclick=pull;$('bStop').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pull()}};$('mDone').onclick=leave;
 const wake=()=>{if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 function quiet(){wake();stop();if(playing)save();const from=Date.now();$('title').hidden=true;$('hud').hidden=true;$('toasts').innerHTML='';
   Cozy.open({sfx,sheet,shut,known:()=>Object.keys(S.seen),muted:()=>S.mute,mute:()=>{S.mute=!S.mute;save()},left:()=>{if(playing){const a=Math.min(259200,(Date.now()-from)/1000);growAll(a);awayWork(a);save();$('hud').hidden=false;hud()}else $('title').hidden=false}})}
@@ -607,7 +618,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);const s=Z*dpr*T,w=vw/Z/T,h=vh/Z/T;
   sky(s,seen);
   if(dusk>.01){cx.setTransform(dpr,0,0,dpr,0,0);const x=(P.x-cam.x)*s/dpr,y=(P.y-.5-cam.y)*s/dpr,g=cx.createRadialGradient(x,y,T*Z*1.3,x,y,T*Z*(pal('light')?8:5));g.addColorStop(0,'rgba(255,190,80,.07)');g.addColorStop(1,`rgba(20,8,52,${.74*dusk})`);cx.fillStyle=g;cx.fillRect(0,0,vw,vh)}}
 function tick(dt){clock+=dt;music();if(Cozy.on)return Cozy.tick(dt);if(playing){helper(dt);handsWork(dt);if(!sheetOpen)weather(dt)}if(M){paintMeet(dt)}else if(B){paintFight(dt)}else{
-    if(!busy())walk(dt);if(!busy())gophers(dt);const c=camTarget(),k=1-Math.exp(-dt*7);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;dusk+=((areaAt(P.x,P.y)==='hollow'?1:0)-dusk)*k*.5;
+    if(!busy())walk(dt);if(!busy())gophers(dt);gopherBar(dt);const c=camTarget(),k=1-Math.exp(-dt*7);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;dusk+=((areaAt(P.x,P.y)==='hollow'?1:0)-dusk)*k*.5;
     for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=7*dt;b.t-=dt*1.3}for(let i=bits.length;i--;)if(bits[i].t<=0)bits.splice(i,1);
     cur=busy()?null:nearest();const a=$('act');a.hidden=!cur;if(cur&&a.textContent!==cur.label)a.textContent=cur.label;
     if(!M&&!B)draw()}
