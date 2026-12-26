@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fernwhistle plant game</title>
+<meta name="claude:search" content="Fernwhistle is a cosy top-down game for a phone or computer. You walk around two small illustrated towns, follow rustling grass to befriend shy plant creatures, grow them in garden beds, fill flower orders, decorate, and collect parts to build tools that open new places. A plant-collecting adventure that mixes creature collecting with gardening.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fernwhistle">
+<meta name="theme-color" content="#93cf77">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="world" aria-label="The town of Fernwhistle"></canvas>
+
+<div id="hud" hidden>
+  <div id="stats"><button id="bGuide2"><b id="nFound">0</b><i id="nAll"></i> plants</button><span id="sky"></span><span><b id="nPetal">0</b> petals</span></div>
+  <div id="goal" role="status"></div>
+  <button id="bUpdate" class="go" hidden>Update ready, tap to get it</button>
+  <nav>
+    <button id="bBag">Bag</button><button id="bTeam">Team</button><button id="bGuide">Guide</button><button id="bMap">Map</button><button id="bMenu">Menu</button>
+  </nav>
+  <button id="act" hidden></button>
+  <button id="rake" hidden aria-pressed="false">Rake</button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="place" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<section id="meet" hidden aria-label="Meeting a plant">
+  <canvas id="meetArt"></canvas>
+  <div id="meetTop"><h2 id="mName"></h2><button id="mHelp" aria-label="How trust and patience work">?</button><p>Trust <span id="mTrust"></span></p><p>Patience <span id="mPat"></span></p></div>
+  <div id="meetBox">
+    <p id="mText" aria-live="polite"></p>
+    <div id="mCare"></div>
+    <div id="mLift" hidden><div id="bar"><i id="zone"></i><b id="mark"></b></div><button id="bStop" class="go">Lift now</button></div>
+    <button id="mDone" class="go" hidden>Carry on</button>
+  </div>
+</section>
+
+<section id="fight" hidden aria-label="Plant battle">
+  <canvas id="fightArt"></canvas>
+  <div id="foeCard" class="fcard"></div>
+  <div id="myCard" class="fcard"></div>
+  <div id="fightBox"><div id="fHead"><p id="fText" aria-live="polite"></p><div id="fSide"></div></div><div id="fMoves"></div><button id="fDone" class="go" hidden>Carry on</button></div>
+</section>
+
+<section id="cozy" hidden aria-label="Your quiet garden">
+  <canvas id="czArt"></canvas>
+  <div id="czTop"><button id="czLeave">Leave</button><span id="czCount"></span><span class="gap"></span><button id="czRest">Just look</button><button id="czMood">Mood</button></div>
+  <div id="czSide"><button id="czIn" aria-label="Zoom in">+</button><button id="czOut" aria-label="Zoom out">−</button><button id="czUndo">Undo</button></div>
+  <div id="czLow"><p id="czTip" role="status" hidden></p><div id="czTray" hidden></div>
+  <nav id="czTools"><button data-tool="look">Look</button><button data-tool="plant">Plant</button><button data-tool="water">Water</button><button data-tool="ground">Ground</button><button data-tool="decor">Decorate</button><button data-tool="tidy">Tidy</button></nav></div>
+</section>
+
+<div id="shade" hidden></div>
+<section id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"><header><h2 id="shTitle"></h2><button id="shClose">Close</button></header><div id="shBody"></div></section>
+
+<section id="title">
+  <div><h1>Fernwhistle</h1><p>Something in the tall grass has leaves, roots and opinions.</p>
+  <button id="bPlay" class="go">Start exploring</button>
+  <button id="bCozy">Quiet garden</button>
+  <button id="bWho" class="plain" hidden></button>
+  <p id="install" hidden>To install, tap Share (it may be under •••), then Add to Home Screen. Do it before you play, because the installed game keeps its own save.</p>
+  <p class="how">The quiet garden is just planting and pottering. No goals, no battles.</p>
+  <p class="how">Drag anywhere to walk. On a keyboard, use the arrow keys and Space.</p></div>
+</section>
+<script src="js/saves.js"></script>
+<script src="js/data.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/world.js"></script>
+<script src="js/coast.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art-more.js"></script>
+<script src="js/land.js"></script>
+<script src="js/cozy.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
