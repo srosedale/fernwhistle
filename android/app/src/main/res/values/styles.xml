@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="grass">#93CF77</color>
+    <color name="sky">#8FD0C6</color>
+    <style name="Game" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/grass</item>
+        <item name="android:statusBarColor">@color/grass</item>
+        <item name="android:navigationBarColor">@color/grass</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
