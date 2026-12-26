@@ -8,6 +8,7 @@ const AREAS = {
   dunes:  {name:'Whistling Dunes', max:4, coast:1, where:'on the west side of Tidewick'},
   tide:   {name:'Tidepools', max:3, coast:1, where:'across the shallows east of Tidewick', tool:'waders'},
   cliffs: {name:'Lighthouse Cliffs', max:4, coast:1, where:'up the north road from Tidewick', tool:'ladder'},
+  pale:   {name:'Greywater Isle', max:4, coast:1, where:'across the water south of Tidewick', tool:'fogbell'},
   garden: {name:'Grown in your garden', max:0}
 };
 
@@ -26,7 +27,7 @@ const HABITS = {
   sleepy:{name:'Sleepy', away:[2.4,4.4], warn:.42, look:[1.3,2],   fake:0,  tip:'It looks round rarely, but wakes with a start and stares.'},
   nosy:  {name:'Nosy',   away:[1.2,2.4], warn:.6,  look:[.8,1.3],  fake:.4, tip:'It rustles a lot, and does not always turn round.'}
 };
-const HABIT_OF = {dandelo:'nosy',pipdaisy:'dreamy',cloverly:'nosy',sunnybun:'dreamy',poppet:'sleepy',tuliptoe:'shy',buttoncap:'dreamy',fernling:'sleepy',brambury:'shy',lilypuff:'dreamy',chompsy:'nosy',cattalina:'sleepy',glimmercap:'shy',quartzel:'dreamy',moonbell:'shy',nodwink:'sleepy',puddlewink:'dreamy',wickley:'nosy',dunella:'nosy',thriftle:'shy',rollo:'nosy',anemily:'dreamy',kelpin:'dreamy',pearlpod:'shy',windlass:'dreamy',heatherby:'nosy',beaconbloom:'shy'};
+const HABIT_OF = {dandelo:'nosy',pipdaisy:'dreamy',cloverly:'nosy',sunnybun:'dreamy',poppet:'sleepy',tuliptoe:'shy',buttoncap:'dreamy',fernling:'sleepy',brambury:'shy',lilypuff:'dreamy',chompsy:'nosy',cattalina:'sleepy',glimmercap:'shy',quartzel:'dreamy',moonbell:'shy',nodwink:'sleepy',puddlewink:'dreamy',wickley:'nosy',dunella:'nosy',thriftle:'shy',rollo:'nosy',anemily:'dreamy',kelpin:'dreamy',pearlpod:'shy',windlass:'dreamy',heatherby:'nosy',beaconbloom:'shy',foglet:'dreamy',foldwin:'nosy',blotchley:'shy'};
 // Sneaking. pace = how much of the way you cover each second; caught = how far it backs off when it sees you
 // move; grace = seconds you have to freeze once it has turned; rush = shorter warnings by rarity.
 const SNEAK = {
@@ -70,7 +71,12 @@ const PLANTS = [
   {id:'heatherby',pal:'sniff',name:'Heatherby',area:'cliffs',rare:1,fav:'feed',form:'heath',a:'#a45cc0',b:'#dba8ec',c:'#cfe0a0',l:'#5f8a55',note:'Knows every path on the cliffs, and who took the last scone.'},
   {id:'beaconbloom',pal:'light',name:'Beaconbloom',area:'cliffs',rare:3,fav:'water',when:'night',form:'beacon',a:'#ef4f56',b:'#ffffff',c:'#ffe98a',l:'#3f8f7a',note:'Every ship on the coast has steered by it. It is quite shy about that.'},
   {id:'coralette',pal:'luck',name:'Coralette',area:'garden',rare:3,fav:'water',form:'coral',a:'#ff6f7f',b:'#ffc2b8',c:'#ffe9dc',l:'#d9506a',from:['thriftle','anemily'],note:'Thinks your garden is a very dry reef.'},
-  {id:'galewisp',pal:'speed',name:'Galewisp',area:'garden',rare:3,fav:'shade',form:'gale',a:'#8fd8ff',b:'#ffffff',c:'#ffe27a',l:'#5aa88f',from:['pipdaisy','windlass'],note:'Hovers a finger above the soil and hopes nobody checks.'}
+  {id:'galewisp',pal:'speed',name:'Galewisp',area:'garden',rare:3,fav:'shade',form:'gale',a:'#8fd8ff',b:'#ffffff',c:'#ffe27a',l:'#5aa88f',from:['pipdaisy','windlass'],note:'Hovers a finger above the soil and hopes nobody checks.'},
+  // Greywater Isle. isle marks plants added after Pearl's logbook. Only ever add to the end of this list: the quiet garden saves by position.
+  {id:'foglet',pal:'calm',name:'Foglet',area:'pale',isle:1,rare:1,fav:'hum',form:'fog',a:'#c9d8ea',b:'#f4f8fd',c:'#8fb8dc',l:'#7f9f9a',note:'Goes wherever the breeze goes, then pretends that was the plan.'},
+  {id:'foldwin',pal:'steady',name:'Foldwin',area:'pale',isle:1,rare:1,fav:'shade',form:'fold',a:'#f3d9c4',b:'#fff8ee',c:'#f7c9b8',l:'#8fa98a',note:'Folded itself out of an old letter. Will not say who it was from.'},
+  {id:'blotchley',pal:'sniff',name:'Blotchley',area:'pale',isle:1,rare:2,fav:'water',form:'blot',a:'#4d4a86',b:'#9d9be0',c:'#dcd9f6',l:'#6b8f8a',note:'Leaves a small mark on everything it loves.'},
+  {id:'prismelle',pal:'bonus',name:'Prismelle',area:'garden',isle:1,rare:3,fav:'water',form:'prism',a:'#ff8fb0',b:'#ffd84d',c:'#fffdf4',l:'#5fae7f',from:['foglet','sunnybun'],note:'Makes its own colours, and has plenty to spare.'}
 ];
 const PLANT = Object.fromEntries(PLANTS.map(p=>[p.id,p]));
 
@@ -78,7 +84,8 @@ const PARTS = {
   blade:'Rusty blade', spring:'Copper spring', plank:'Oak plank', rope:'Coil of rope', glass:'Glass pane',
   wick:'Brass wick', handle:'Lantern handle', pipe:'Bent pipe', nozzle:'Spray nozzle', shard:'Gold shard',
   hat:'Floppy hat', coat:'Patched coat', broom:'Old broomstick',
-  keyhalf:'Half a key', boot:'Rubber boot', strap:'Leather strap', rung:'Driftwood rung', line:'Ship line'
+  keyhalf:'Half a key', boot:'Rubber boot', strap:'Leather strap', rung:'Driftwood rung', line:'Ship line',
+  bell:'Silver bell piece'
 };
 
 const TOOLS = [
@@ -91,7 +98,8 @@ const TOOLS = [
   {id:'scarecrow',name:'Scarecrow',   need:{hat:1,coat:1,broom:1}, petals:20, does:'Stands over your garden, so gophers visit half as often.'},
   {id:'key',    name:'Gate key',      need:{keyhalf:2},        petals:40, does:'Opens the old gate at the east end of Humming Meadow, on the road to Tidewick.'},
   {id:'waders', name:'Waders',        need:{boot:2,strap:1},   petals:80, flowers:{thriftle:3,dunella:3}, does:'Lets you walk through the shallows to the Tidepools.'},
-  {id:'ladder', name:'Rope ladder',   need:{rung:3,line:1},    petals:120, flowers:{anemily:4,kelpin:4}, does:'Gets you up onto the Lighthouse Cliffs, north of Tidewick.'}
+  {id:'ladder', name:'Rope ladder',   need:{rung:3,line:1},    petals:120, flowers:{anemily:4,kelpin:4}, does:'Gets you up onto the Lighthouse Cliffs, north of Tidewick.'},
+  {id:'fogbell', name:'Fog bell', after:'ended2', need:{bell:3}, petals:150, flowers:{heatherby:4,windlass:4}, does:'Ring it on the beach south of Tidewick to call the fog off the sea.'}
 ];
 
 // Loose parts lying about in the world, in tiles.
@@ -104,7 +112,7 @@ const FINDS = [
   ['keyhalf',33,10],['keyhalf',38,21],['boot',47,20],['boot',59,30],['rung',84,20],['rung',80,26],['rung',54,36]
 ];
 
-const IN = {lanes:'in Orchard Lanes', meadow:'in Humming Meadow', woods:'in Bramblewood', isle:'on Lily Isle', hollow:'in Moon Hollow', dunes:'in the Whistling Dunes', tide:'in the Tidepools', cliffs:'on the Lighthouse Cliffs'};
+const IN = {lanes:'in Orchard Lanes', meadow:'in Humming Meadow', woods:'in Bramblewood', isle:'on Lily Isle', hollow:'in Moon Hollow', dunes:'in the Whistling Dunes', tide:'in the Tidepools', cliffs:'on the Lighthouse Cliffs', pale:'on Greywater Isle'};
 // Parts in a sentence, where adding "a" is not enough.
 const PART_SAY = {blade:'rusty blades', plank:'oak planks', keyhalf:'the two halves of a key', boot:'rubber boots', rung:'driftwood rungs', line:'some ship line'};
 // Where to look for each loose part, for the story page.
@@ -122,7 +130,15 @@ const STORY = [
     {id:'coast', tool:'key', name:'Open the old gate', why:'It stands at the east end of Humming Meadow, on the road to the sea.'},
     {id:'tide', tool:'waders', name:'Wade out to the Tidepools', why:'The shallows east of Tidewick are too cold for shoes.'},
     {id:'cliffs', tool:'ladder', name:'Climb the Lighthouse Cliffs', why:'The cliff is north of Tidewick. A rope ladder would get you up.'},
-    {id:'beacon', plant:'beaconbloom', name:'Find the Beaconbloom', why:'It only comes out at night, up on the Lighthouse Cliffs. Rest at the inn to skip to nightfall.'}]}
+    {id:'beacon', plant:'beaconbloom', name:'Find the Beaconbloom', why:'It only comes out at night, up on the Lighthouse Cliffs. Rest at the inn to skip to nightfall.'}]},
+  {name:'The stolen colours', about:'Flowers in both towns are turning grey overnight. Somebody is taking their colours.', steps:[
+    {id:'fade', name:'Ask Mabel about her flowers', why:'Her window boxes were bright red yesterday. This morning they are grey.'},
+    {id:'clues', name:'Bring back three stolen colours', why:'Three plants have lost their colour. Sneak up gently, and look for anything the thief left behind.'},
+    {id:'pale', tool:'fogbell', name:'Call the fog off the sea', why:'The grey boot prints lead into the fog on the beach south of Tidewick. The silver pieces fit together into a bell.'},
+    {id:'vesper', name:'Face whoever is behind it', why:'Somebody lives on Greywater Isle, in the house with the grey roof. Bring your best team.'},
+    {id:'foglet', plant:'foglet', name:'Catch a Foglet', why:'Sun shining through mist makes a rainbow. The mist grows here, on Greywater Isle.'},
+    {id:'prism', name:'Grow a flower with colours of its own', why:'Put a Foglet and a Sunnybun side by side in your garden, both in bloom, and keep one bed empty for the sprout.'},
+    {id:'colour', name:'Take the Prismelle to Vesper', why:'It has more than enough colour for one small island.'}]}
 ];
 
 const FOLK = [
@@ -154,7 +170,7 @@ const FOLK = [
   {id:'pearl', name:'Pearl', x:70.2,y:26.6, hat:'#ef4f56', coat:'#5a4a8f', skin:'#8a5a3c',
    quests:[
     {ask:'The lighthouse has been dark for years. My grandmother said a flower used to light it, up on the cliffs, at night. Will you look?',done:s=>!!s.seen.beaconbloom,prog:()=>'Beaconbloom not found yet',petals:100,thanks:'It is lit. After all this time, it is lit. Thank you, gardener.'},
-    {ask:'I keep a logbook of every plant on both sides of the gate. Will you help me finish it?',done:s=>Object.keys(s.seen).length>=PLANTS.length,prog:s=>Object.keys(s.seen).length+' of '+PLANTS.length+' found',petals:200,thanks:'Every page is full. I do not think anyone has ever done that.'}],
+    {ask:'I keep a logbook of every plant on both sides of the gate. Will you help me finish it?',done:s=>logged(s)>=PLANTS.filter(p=>!p.isle).length,prog:s=>logged(s)+' of '+PLANTS.filter(p=>!p.isle).length+' found',petals:200,thanks:'Every page is full. I do not think anyone has ever done that.'}],
    chat:'The signpost will carry you between the two towns, now that the road is open.'}
 ];
 
@@ -241,6 +257,7 @@ const DECOR = [
 const ORDER_NOTES = ['for a windowsill that needs cheering up.','for a birthday. Do not tell anyone.','to say sorry to a neighbour.','because it has been that sort of week.','for the table on Sunday.','to press inside a book.','for my hat.','for someone I like.'];
 const BEDS = {start:8, max:16, cost:n=>6+2*(n-8)};  // price of the next bed when you already have n
 const found = s => Object.keys(s.seen).length;
+const logged = s => Object.keys(s.seen).filter(k=>!PLANT[k].isle).length;  // Pearl's logbook covers the two towns only
 const blooms = s => Object.keys(s.bloom).length;
 // ---------- land, prices, crafting and golden blooms ----------
 // Growing speed in the relaxed setting, by rarity. The greenhouse ignores both this and KEEN.grow.

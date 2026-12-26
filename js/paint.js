@@ -46,35 +46,35 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),w=p/s+org;
   const api={coarse:false,PAPER,wash,put,clear,onClear:f=>later.push(f),get on(){return !!gl},get kept(){return kept.size}};return api})();
 
 // ---- the painted view behind battles and meetings: sky, hills, trees and a flowery lawn ----
-const TREES={lanes:'tree',meadow:'tree',woods:'pine',isle:'willow',hollow:'crystal',dunes:'palm',tide:'palm',cliffs:'pine'}, views=new Map();
+const TREES={lanes:'tree',meadow:'tree',woods:'pine',isle:'willow',hollow:'crystal',dunes:'palm',tide:'palm',cliffs:'pine',pale:'snag'}, views=new Map();
 Paint.onClear(()=>views.clear());
 function backdrop(c,area,[s1,s2,g1,g2],w,h,mid){const d=c.getTransform().a;mid=Math.round(mid/16)*16;const key=[area,s1,g1,w,h,mid,d].join();let v=views.get(key);
-  if(!v){v=document.createElement('canvas');v.width=w*d;v.height=h*d;const g=v.getContext('2d');g.setTransform(d,0,0,d,0,0);const r=(i,k)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)},cave=area==='hollow',lawn=cave?g1:mix(g1,.38,'#eee9a4'),far=mix(g2,.45,s2),near=mix(g2,.18,s2);
+  if(!v){v=document.createElement('canvas');v.width=w*d;v.height=h*d;const g=v.getContext('2d');g.setTransform(d,0,0,d,0,0);const r=(i,k)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)},cave=area==='hollow',ash=area==='pale'&&!World.bright,lawn=cave||ash?g1:mix(g1,.38,'#eee9a4'),far=mix(g2,.45,s2),near=mix(g2,.18,s2);
     const q=g.createLinearGradient(0,0,0,mid);q.addColorStop(0,s1);q.addColorStop(1,mix(s2,.25,'#fff6e0'));g.fillStyle=q;g.fillRect(0,0,w,h);
     const cloud=(x,y,s)=>{g.globalAlpha=.92;for(const[a,b,e]of[[0,0,24],[-26,5,16],[27,4,18],[9,-10,18],[-46,9,9],[46,9,10]])ell(g,x+a*s,y+b*s,e*s,e*.7*s,'#fffdf6');g.globalAlpha=1};if(!cave){cloud(w*.72,mid*.2,1.1);cloud(w*.16,mid*.55,.8);cloud(w*.9,mid*.62,.7);}
     const hill=(y,a,f,k)=>{let p=`M-20 ${h}V${y}`;for(let x=-20;x<=w+20;x+=20)p+=`L${x} ${y-Math.sin(x/k+a)*mid*.05-Math.sin(x/k*2.3+a*2)*mid*.03}`;shape(g,f,p+`V${h}Z`)};hill(mid-mid*.13,1,mix(far,.3,s1),88);hill(mid-mid*.04,3,near,70);shape(g,lawn,`M-20 ${h+20}V${mid+4}Q${w/2} ${mid-12} ${w+20} ${mid+6}V${h+20}Z`);
-    for(let i=0;i<22;i++){g.globalAlpha=.3;ell(g,r(i,1)*w,mid+30+r(i,2)*(h-mid),40+r(i,3)*60,10+r(i,4)*14,[lite(lawn,.4),mix(lawn,.35,g2),mix(lawn,.3,'#efe08a')][i%3])}g.globalAlpha=1;
+    for(let i=0;i<22;i++){g.globalAlpha=.3;ell(g,r(i,1)*w,mid+30+r(i,2)*(h-mid),40+r(i,3)*60,10+r(i,4)*14,[lite(lawn,.4),mix(lawn,.35,g2),mix(lawn,.3,ash?'#f4f2f6':'#efe08a')][i%3])}g.globalAlpha=1;
     const n=Math.max(3,Math.round(w/120)),L=[];for(let i=0;i<n;i++)L.push([(i+.15+r(i,5)*.6)/n*w,mid+10+r(i,6)*26,.8+r(i,7)*.5,r(i,8)]);Paint.wash(v,d,0,0,1);
     for(const[x,y,s,u]of L.sort((a,b)=>a[1]-b[1])){g.save();g.translate(x,y);g.scale(s,s);OBJ[TREES[area]](g,{v:u*.7});g.restore()}
-    const f=cave?'#6a62ac':mix(g2,.2,'#5a8a4a');for(let i=0;i<w*(h-mid)/1500;i++){const y=mid+22+r(i,9)*(h-mid),x=r(i,10)*w,k=.7+(y-mid)/(h-mid)*.7;g.globalAlpha=.75;line(g,f,1.5*k,`M${x-5*k} ${y}q0${-5*k} ${-2*k}${-8*k}M${x} ${y}q0${-7*k} ${k}${-11*k}M${x+5*k} ${y}q0${-5*k} ${4*k}${-8*k}`);g.globalAlpha=1;if(i%4===0&&!cave){const X=x+16*k;petals(g,X,y,5,k,4.6*k,2.4*k,['#f58fb0','#f6c24a','#a994e6','#ffffff'][i/4%4]);ell(g,X,y,1.7*k,1.7*k,'#f0a030')}}
+    const f=cave?'#6a62ac':ash?'#9a96a2':mix(g2,.2,'#5a8a4a');for(let i=0;i<w*(h-mid)/1500;i++){const y=mid+22+r(i,9)*(h-mid),x=r(i,10)*w,k=.7+(y-mid)/(h-mid)*.7;g.globalAlpha=.75;line(g,f,1.5*k,`M${x-5*k} ${y}q0${-5*k} ${-2*k}${-8*k}M${x} ${y}q0${-7*k} ${k}${-11*k}M${x+5*k} ${y}q0${-5*k} ${4*k}${-8*k}`);g.globalAlpha=1;if(i%4===0&&!cave){const X=x+16*k;petals(g,X,y,5,k,4.6*k,2.4*k,ash?'#f3f1f5':['#f58fb0','#f6c24a','#a994e6','#ffffff'][i/4%4]);ell(g,X,y,1.7*k,1.7*k,ash?'#c9c5ce':'#f0a030')}}
     if(views.size>3){const o=views.keys().next().value;views.get(o).width=0;views.delete(o)}views.set(key,v)}
   c.drawImage(v,0,0,w,h)}
 // the patch of bare ground a plant stands on; hot marks whose turn it is
-const patch=(c,area,x,y,k,hot)=>{c.save();c.translate(x,y);c.scale(k,k);Paint.put(c,'patch'+area+!!hot,[92,34,92,38],g=>{const cave=area==='hollow';ell(g,0,4,80,23,cave?'#6d64ae':hot?'#f8e08c':'#f1dcae');g.globalAlpha=.4;ell(g,24,9,40,11,cave?'#544c96':'#dcb083');g.globalAlpha=1;for(let i=0;i<30;i++){const a=i/30*TAU,X=Math.cos(a)*81,Y=4+Math.sin(a)*24;line(g,cave?'#8f86cc':['#79ae62','#97bd62','#5f9f70'][i%3],2,`M${X-3} ${Y+3}q-1-6-3-9M${X+1} ${Y+3}q0-8 1-12M${X+4} ${Y+3}q1-6 4-8`)}});c.restore()};
+const patch=(c,area,x,y,k,hot)=>{c.save();c.translate(x,y);c.scale(k,k);Paint.put(c,'patch'+area+!!hot,[92,34,92,38],g=>{const cave=area==='hollow',ash=area==='pale'&&!World.bright;ell(g,0,4,80,23,cave?'#6d64ae':hot?'#f8e08c':ash?'#e6e2ea':'#f1dcae');g.globalAlpha=.4;ell(g,24,9,40,11,cave?'#544c96':ash?'#c4bfca':'#dcb083');g.globalAlpha=1;for(let i=0;i<30;i++){const a=i/30*TAU,X=Math.cos(a)*81,Y=4+Math.sin(a)*24;line(g,cave?'#8f86cc':ash?'#a5a0ac':['#79ae62','#97bd62','#5f9f70'][i%3],2,`M${X-3} ${Y+3}q-1-6-3-9M${X+1} ${Y+3}q0-8 1-12M${X+4} ${Y+3}q1-6 4-8`)}});c.restore()};
 
 // ---- the world's objects ----
-const ROOMY={house:[106,186,116,22],fountain:[64,100,72,26],anchor:[62,116,70,24],boat:[76,104,82,18],lighthouse:[64,276,86,20],palm:[44,102,54,16],arch:[44,104,46,14],tree:[46,96,58,18],willow:[46,96,58,18],pine:[40,102,48,16]};
-for(const k in OBJ){const flat=OBJ[k];OBJ[k]=(c,o={})=>{const q=Math.floor((o.v||0)*12);Paint.put(c,'o'+k+q+(o.area||'')+(o.sign||'')+(o.roof||''),ROOMY[k]||[42,96,50,18],g=>flat(g,o))}}
+const ROOMY={house:[106,186,116,22],fountain:[64,100,72,26],anchor:[62,116,70,24],boat:[76,104,82,18],lighthouse:[64,276,86,20],palm:[44,102,54,16],arch:[44,104,46,14],tree:[46,96,58,18],willow:[46,96,58,18],snag:[46,96,58,18],pine:[40,102,48,16]};
+for(const k in OBJ){const flat=OBJ[k];OBJ[k]=(c,o={})=>{const q=Math.floor((o.v||0)*12);Paint.put(c,'o'+k+q+(k==='snag'&&World.bright?'b':'')+(o.area||'')+(o.sign||'')+(o.roof||''),ROOMY[k]||[42,96,50,18],g=>flat(g,o))}}
 {const w=wallArt;wallArt=(c,v,glass,front)=>glass?w(c,v,glass,front):Paint.put(c,'wall'+v,[30,56,30,8],g=>w(g,v,glass,front));
  const s=saleArt;saleArt=c=>Paint.put(c,'sale',[38,64,38,10],s);const a=gateArt;gateArt=c=>Paint.put(c,'gate',[30,64,30,8],a);
  const h=drawHole;drawHole=c=>Paint.put(c,'hole',[4,4,54,54],h);const m=mound;mound=(c,w=20)=>Paint.put(c,'mound'+Math.round(w),[32,20,34,12],g=>m(g,Math.round(w)))}
 
 // ---- plants: painted once per pose; the sway is added when they are stamped ----
-const SWAYS=new Set(['bell','wick','roll','anem','kelp','wind','gale']), PLANTBOX=[62,122,66,22], BIGBOX=[86,150,86,30], GRANDBOX=[108,184,108,36];
+const SWAYS=new Set(['bell','wick','roll','anem','kelp','wind','gale','fog']), PLANTBOX=[62,122,66,22], BIGBOX=[86,150,86,30], GRANDBOX=[108,184,108,36];
 {const flat=drawPlant;drawPlant=function(c,id,o={}){if(!Paint.on)return flat(c,id,o);
-  const t=o.t||0,st=o.stage??2,f=st===2?o.form||0:0,mood=o.mood||(st===2?'happy':'calm'),blink=st&&t%4>3.8?1:0,sway=st&&SWAYS.has(PLANT[id].form)?Math.round(Math.sin(t*2)*4):0,gold=o.gold?1:0;
+  const t=o.t||0,st=o.stage??2,f=st===2?o.form||0:0,mood=o.mood||(st===2?'happy':'calm'),blink=st&&t%4>3.8?1:0,sway=st&&SWAYS.has(PLANT[id].form)?Math.round(Math.sin(t*2)*4):0,gold=o.gold?1:0,fade=o.fade?1:0;
   c.save();const sq=Math.sin(t*3)*.022;c.scale(1-sq,1+sq);c.rotate(Math.sin(t*1.7)*.03);
-  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}`,[PLANTBOX,BIGBOX,GRANDBOX][f],g=>flat(g,id,{stage:st,form:f,mood,gold,still:1,blink,sway:sway/4}));
+  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}${fade?'f':''}`,[PLANTBOX,BIGBOX,GRANDBOX][f],g=>flat(g,id,{stage:st,form:f,mood,gold,fade,still:1,blink,sway:sway/4}));
   if(f)orbit(c,f,t);if(gold&&st)twinkle(c,t);c.restore()}}
 // ---- people: eight steps to a stride ----
 {const flat=drawPerson;drawPerson=function(c,o){if(!Paint.on)return flat(c,o);const q=((Math.round(o.step/TAU*8)%8)+8)%8;

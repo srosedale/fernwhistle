@@ -20,7 +20,9 @@ const KIN = {
   dunella:['root','Dunessa','Dunarch'], thriftle:['sun','Thriftuff','Thriftune'], rollo:['gale','Rollick','Rollmaster'],
   anemily:['dew','Anemelle','Anemonarch'], kelpin:['dew','Kelpsway','Kelptide'], pearlpod:['moon','Pearlgleam','Pearlqueen'],
   windlass:['gale','Windmarch','Windmaster'], heatherby:['gale','Heatherglen','Heathermoor'], beaconbloom:['sun','Beaconblaze','Beaconstar'],
-  coralette:['dew','Coralorne','Coralcrown'], galewisp:['gale','Galewing','Galestorm']
+  coralette:['dew','Coralorne','Coralcrown'], galewisp:['gale','Galewing','Galestorm'],
+  foglet:['gale','Fogmantle','Fogmonarch'], foldwin:['root','Foldswan','Foldregal'], blotchley:['moon','Blotchwell','Blotchmaster'],
+  prismelle:['sun','Prismarch','Prismajesty']
 };
 // The helpful move each plant knows comes from what it does as a companion (its pal).
 const KNACKS = {
@@ -42,7 +44,7 @@ const BATTLE = {
   spareXp:[0,30,50,90],
   formUp:[1,1.15,1.32], rareUp:[0,1,1.05,1.12],
   bold:.22, boldHp:1.6, rivalHp:1.14,               // chance that a rustle wants to battle, and how tough it and your neighbours' plants are
-  wild:{lanes:[3,5],meadow:[4,7],woods:[7,10],isle:[9,12],hollow:[12,15],dunes:[15,18],tide:[18,21],cliffs:[21,25]},
+  wild:{lanes:[3,5],meadow:[4,7],woods:[7,10],isle:[9,12],hollow:[12,15],dunes:[15,18],tide:[18,21],cliffs:[21,25],pale:[23,27]},
   easier:3                             // levels taken off rivals in the relaxed setting
 };
 const RIVALS = {
@@ -51,7 +53,9 @@ const RIVALS = {
   juniper:{lv:12, team:['fernling','dandelo','glimmercap'], say:'Strictly for the field guide, you understand.'},
   isla:   {lv:16, team:['thriftle','dunella','wickley'], say:'Fresh out of the oven and feeling brave.'},
   marlow: {lv:20, team:['kelpin','anemily','pearlpod'], say:'The tide is with me today.'},
-  pearl:  {lv:25, team:['windlass','moonbell','beaconbloom'], say:'Nobody has beaten the lighthouse keeper yet.'}
+  pearl:  {lv:25, team:['windlass','moonbell','beaconbloom'], say:'Nobody has beaten the lighthouse keeper yet.'},
+  // the level is set in game.js from how strong your own team is, so the story never gets stuck here
+  vesper: {lv:24, team:['foldwin','blotchley','foglet'], say:'For the fun of it, this time.'}
 };
 const lvOf = xp => Math.min(BATTLE.maxLv, Math.floor(Math.sqrt(xp/BATTLE.xp))+1);
 const xpFor = lv => BATTLE.xp*(lv-1)**2;
