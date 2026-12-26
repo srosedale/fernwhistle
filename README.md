@@ -8,6 +8,6 @@ A cosy plant-collecting game for a phone or a computer. Plain web page, no build
 - `js/app.js` and `sw.js` make it work offline and update by itself.
 - **Before every publish, run `node tools/stamp.mjs`.** Installed games only notice a new version when `sw.js` changes.
 
-Saves stay on the player's own device. Fonts: Gaegu, Grandstander and Nunito, all under the SIL Open Font License.
+Saves stay on the player's own device. Fonts: Gaegu and Nunito, all under the SIL Open Font License.
 
 `android/` is a small Android app that shows the web game. It updates along with the web version.

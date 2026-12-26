@@ -70,11 +70,11 @@ for(const k in OBJ){const flat=OBJ[k];OBJ[k]=(c,o={})=>{const q=Math.floor((o.v|
  const h=drawHole;drawHole=c=>Paint.put(c,'hole',[4,4,54,54],h);const m=mound;mound=(c,w=20)=>Paint.put(c,'mound'+Math.round(w),[32,20,34,12],g=>m(g,Math.round(w)))}
 
 // ---- plants: painted once per pose; the sway is added when they are stamped ----
-const SWAYS=new Set(['bell','wick','roll','anem','kelp','wind','gale']), PLANTBOX=[62,122,66,22], GRANDBOX=[108,184,108,36];
+const SWAYS=new Set(['bell','wick','roll','anem','kelp','wind','gale']), PLANTBOX=[62,122,66,22], BIGBOX=[86,150,86,30], GRANDBOX=[108,184,108,36];
 {const flat=drawPlant;drawPlant=function(c,id,o={}){if(!Paint.on)return flat(c,id,o);
   const t=o.t||0,st=o.stage??2,f=st===2?o.form||0:0,mood=o.mood||(st===2?'happy':'calm'),blink=st&&t%4>3.8?1:0,sway=st&&SWAYS.has(PLANT[id].form)?Math.round(Math.sin(t*2)*4):0,gold=o.gold?1:0;
   c.save();const sq=Math.sin(t*3)*.022;c.scale(1-sq,1+sq);c.rotate(Math.sin(t*1.7)*.03);
-  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}`,f>1?GRANDBOX:PLANTBOX,g=>flat(g,id,{stage:st,form:f,mood,gold,still:1,blink,sway:sway/4}));
+  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}`,[PLANTBOX,BIGBOX,GRANDBOX][f],g=>flat(g,id,{stage:st,form:f,mood,gold,still:1,blink,sway:sway/4}));
   if(f)orbit(c,f,t);if(gold&&st)twinkle(c,t);c.restore()}}
 // ---- people: eight steps to a stride ----
 {const flat=drawPerson;drawPerson=function(c,o){if(!Paint.on)return flat(c,o);const q=((Math.round(o.step/TAU*8)%8)+8)%8;
