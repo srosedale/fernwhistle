@@ -59,12 +59,11 @@ function goal(){if(visiting)return `Visiting ${visiting.card.who}`;if(G&&G.state
   if(S.hole.some(Boolean))return 'Fill in the hole the gopher left in your garden';
   return playing&&news()||nextStep().text}
 function openStory(){if(visiting)return;const n=nextStep(),at=n.step&&STORY.indexOf(n.chapter),over=!n.step;
-  sheet('Your story',`<div class="tool special"><h3>${over?'The story so far is finished':'Next: '+n.name}</h3>${n.why?`<p>${n.why}</p>`:''}${over?`<p>You found the Moonbell, lit the lighthouse, brought the colours home and woke the Heart Tree. Here is something else to do.</p>`:''}<p><b>${n.text}.</b></p>
+  tabbed('Your story',[{id:'now',name:'Now',html:()=>`<div class="tool special"><h3>${over?'The story so far is finished':'Next: '+n.name}</h3>${n.why?`<p>${n.why}</p>`:''}${over?`<p>You found the Moonbell, lit the lighthouse, brought the colours home and woke the Heart Tree. Here is something else to do.</p>`:''}<p><b>${n.text}.</b></p>
    ${n.needs.length?`<p>For the ${n.tool.name.toLowerCase()} you need:</p><ul>${n.needs.map(q=>`<li class="${q.ok?'ok':''}">${q.ok?'✓ ':''}${q.label}</li>`).join('')}</ul>`:''}
-   ${n.to?`<div class="row"><button id="stMap" class="go">Show me on the map</button><button id="stArrow" class="plain">${S.noArrow?'Show the arrow':'Hide the arrow'}</button></div>`:''}</div>`
-  +STORY.map((c,i)=>!over&&i>at?`<div class="tool"><h3>Chapter ${i+1}</h3><p>Starts when you finish chapter ${i}.</p></div>`:`<div class="tool ${over||i<at?'have':''}"><h3>Chapter ${i+1}: ${c.name}</h3><p>${c.about}</p><ol class="steps">${c.steps.map(q=>stepDone(q)?`<li class="ok">${q.name}</li>`:q===n.step?`<li class="now">${q.name}</li>`:'<li class="later">Not yet known</li>').join('')}</ol></div>`).join('')
-  +`<h3>When you feel like it</h3><ul class="extras">${extras().map(x=>`<li class="${x.done?'ok':''}"><span>${x.name}</span><small>${x.done?'Done':x.note}</small></li>`).join('')}</ul>`,()=>{
-    if(n.to){$('stMap').onclick=()=>openMap(null,zoneOf(...n.to));$('stArrow').onclick=()=>{S.noArrow=!S.noArrow;save();openStory()}}})}
+   ${n.to?`<div class="row"><button id="stMap" class="go">Show me on the map</button><button id="stArrow" class="plain">${S.noArrow?'Show the arrow':'Hide the arrow'}</button></div>`:''}</div>`,wire:a=>{if(n.to){$('stMap').onclick=()=>openMap(null,zoneOf(...n.to));$('stArrow').onclick=()=>{S.noArrow=!S.noArrow;save();a()}}}},
+   {id:'past',name:'Chapters',html:()=>STORY.map((c,i)=>!over&&i>at?`<p>Chapter ${i+1} starts when you finish chapter ${i}.</p>`:`<details ${i===at||(over&&i===STORY.length-1)?'open':''}><summary>Chapter ${i+1}: ${c.name}</summary><p>${c.about}</p><ol class="steps">${c.steps.map(q=>stepDone(q)?`<li class="ok">${q.name}</li>`:q===n.step?`<li class="now">${q.name}</li>`:'<li class="later">Not yet known</li>').join('')}</ol></details>`).join('')},
+   {id:'more',name:'Whenever you like',html:()=>`<ul class="extras">${extras().sort((a,b)=>!!a.done-!!b.done).slice(0,vh<560?5:9).map(x=>`<li class="${x.done?'ok':''}"><span>${x.name}</span><small>${x.done?'Done':x.note}</small></li>`).join('')}</ul>`}])}
 
 // ---------- the arrow that leads the way ----------
 // Follows the paths you can really walk: a flood fill from where you stand, a few times a second at most.

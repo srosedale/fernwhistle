@@ -18,7 +18,7 @@ function prep(o,slot=0,y=0){const t=team(),n=o.foes.length;
   const rest=family().filter(u=>!t.includes(u)).sort((a,b)=>suit(b,o.foes)-suit(a,o.foes));
   sheet(o.folk?`Battle ${o.folk.name}`:'Wild battle',`<div class="versus"><h3>${o.folk?`${esc(o.folk.name)}'s plants, in order`:'You are facing'}</h3><div class="trio">${o.foes.map(f=>`<div class="card"><canvas data-p="${f.id}" data-f="${f.form}" data-h="${f.c}"></canvas>${esc(f.name)}<small>Lv ${f.lv} ${typeTag(f.type)}</small></div>`).join('')}</div></div>
   <div class="ours"><h3>Your team</h3><div class="trio">${t.map(card).join('')}${t.length<3&&rest.length?`<button class="card un ${slot===t.length?'picked':''}" data-slot="${t.length}"><small><b>Empty place</b></small>Add a plant</button>`:''}</div><p>Tap one, then who it should trade with.</p><button id="best" class="plain">Suggest a team</button></div>
-  ${rest.length?`<h3>Best of the rest</h3>${paged('rest',rest,id=>card(id),'',vw<480?6:8)}`:''}
+  ${rest.length?`<h3>Best of the rest</h3>${paged('rest',rest,id=>card(id),'',vw<480?3:5)}`:''}
   <div class="starter"><button id="begin" class="go">Start the battle</button></div>`,()=>{body().scrollTop=y;pages(()=>prep(o,slot,body().scrollTop));const again=k=>{save();prep(o,k,$('shBody').scrollTop)};
    $('begin').onclick=()=>{shut();startFight(o)};
    $('best').onclick=()=>{const was=S.team.join();S.team=suggest(o.foes);ui.page.rest=0;sfx.yes();save();prep(o);if(was===S.team.join())toast('This is already the best team I can see.')};

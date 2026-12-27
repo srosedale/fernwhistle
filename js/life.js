@@ -61,7 +61,7 @@ function giveGift(f){const b=BONDS[f.id],L=PLANTS.filter(p=>S.cut[p.id]>0).sort(
     each('[data-g]',d=>{S.goods[d.g]--;const n=d.g===b.treat?3:2;give(d.g,n,n>2?'“How did you know? This is my very favourite thing.” They mean it, too.':'“You made this? For me? That is very kind.”')});
     each('[data-c]',d=>{S.cut[d.c]--;const p=PLANT[d.c],n=d.c===b.love?3:KIN[d.c][0]===b.like?2:1;give(d.c,n,n>2?`${f.name} goes quite quiet. “A ${p.name}. Of all the flowers in the world.”`:n>1?`“Oh, I do like ${TYPES[b.like].name} flowers. Thank you!”`:`“A ${p.name}. How thoughtful.” It goes in the good vase, next to the others.`)})})}
 // the next story a friend has for you, if there is one
-const taleFor=id=>{const n=S.tales[id]||0;return BONDS[id]&&n<3&&warmth(id)>n?n:-1};
+const taleFor=id=>{const n=S.tales[id]||0;return BONDS[id]&&n<3&&(id!=='vesper'||S.ended3)&&warmth(id)>n?n:-1};
 
 // ---------- where neighbours spend the day ----------
 const SPOTS={mabel:[[24.6,23.5],[20.3,24.4]],otto:[[20.4,19.5],[24.4,24.4]],juniper:[[16.4,22.5],[22.6,24.6]],isla:[[62.6,20.5],[67.4,23.4]],marlow:[[63.6,27.5],[63.4,20.4]],pearl:[[66.5,29.4],[67.6,20.4]],alba:[[29.5,83.4],[35.5,79.4]],rook:[[50.5,82.4],[29.6,81.4]],nim:[[32.5,72.5],[36.4,82.4]]};
@@ -80,16 +80,20 @@ const PLANS=[
   {id:'stand',name:'Bandstand',petals:3000,does:'Flower shows move in here, and every prize is half as big again.',art:'stand',at:[17.5,29.6],w:3},
   {id:'mill',name:'Windmill',petals:6000,does:'Everything in the kitchen is ready in half the time.',art:'mill',at:[31.5,31.7],w:1},
   {id:'vault',name:'Seed vault',petals:10000,does:'Plants of every season turn up all year round.',art:'vault',at:[8.5,28.6],w:1},
-  {id:'dome',name:'Observatory',petals:18000,does:'Wild plants in unusual colours turn up twice as often.',art:'dome',at:[36.5,31.7],w:1},
-  {id:'gilt',name:'Golden statue',petals:30000,does:'Your companion, in gold, in the middle of town. It does nothing at all, magnificently.',art:'gilt',at:[27,21.6],w:1}
+  {id:'dome',name:'Observatory',petals:18000,does:'Wild plants in unusual colours turn up twice as often.',art:'dome',at:[40.2,32.2],w:1},
+  {id:'gilt',name:'Golden statue',petals:30000,does:'Your companion, in gold, in the middle of town. It does nothing at all, magnificently.',art:'gilt',at:[24.5,22.8],w:0}
 ];
-function layProj(){for(const p of PLANS){const[x,y]=p.at,on=S.proj[p.id];if(p.id==='dock')continue;for(let i=-(p.w||0);i<=(p.w||0);i++){const k=World.at(Math.floor(x)+i,Math.floor(y-.3));if(on&&!World.solid[k]){World.solid[k]=2}else if(!on&&World.solid[k]===2)World.solid[k]=0}}}
+// A building needs room, so the trees where it stands make way.
+const TREES_=['tree','pine','stone'];
+function layProj(){for(const o of World.objs)if(o.gone){o.gone=0;World.solid[World.at(Math.floor(o.x),Math.floor(o.y-.3))]=1}
+  for(const p of PLANS){const[x,y]=p.at,on=S.proj[p.id];if(p.id==='dock')continue;if(on&&p.w)for(const o of World.objs)if(TREES_.includes(o.kind)&&Math.abs(o.x-x)<p.w+1.4&&o.y>y-3.2&&o.y<y+1.6){o.gone=1;World.solid[World.at(Math.floor(o.x),Math.floor(o.y-.3))]=0}
+    for(let i=-(p.w||0);i<=(p.w||0);i++){const k=World.at(Math.floor(x)+i,Math.floor(y-.3));if(on&&!World.solid[k]){World.solid[k]=2}else if(!on&&World.solid[k]===2)World.solid[k]=0}}}
 function planThings(L,seen){for(const p of PLANS)if(S.proj[p.id]&&seen(...p.at,4)){const m=one(S.pal)||one(S.proj.who);L.push([p.at[1],()=>stamp(p.art,p.id==='gilt'?{v:.3,sign:S.proj.who||'dandelo',roof:S.proj.whof||0}:p.id==='mill'?{v:.3,spin:calm?0:Math.floor(clock*5)%16}:{v:.3}),p.at[0]])}
   if(visiting)return;if(showDay()&&seen(...showAt(),3)&&!S.proj.stand)L.push([showAt()[1],()=>stamp('bunting',{v:.3,area:season().id}),showAt()[0]]);if(festive())for(const[x,y]of[[22,17.4],[22,26.4],[65,17.2],[65,24.4],[33,77.3],[33,85.4]])if(seen(x,y,3))L.push([y,()=>stamp('bunting',{v:.3,area:season().id}),x]);
   if(visiting_()&&seen(ODO.x,ODO.y,3))L.push([ODO.y-.3,()=>stamp('cart',{v:.3}),ODO.x-1.1])
   // bees going from bloom to bloom
   ;if(S.proj.hive&&!night()){const B_=S.plots.flatMap((p,i)=>p&&stageOf(p)===2?[World.plots[i]]:[]);if(B_.length)for(let i=0;i<5;i++){const u=clock*.22+i*.37,n=Math.floor(u),a=B_[(n*7+i*3)%B_.length],b=B_[((n+1)*7+i*3)%B_.length],q=u-n,x=a.x+(b.x-a.x)*q+.5+Math.sin(clock*5+i)*.12,y=a.y+(b.y-a.y)*q+.4;L.push([y+.6,()=>{ell(cx,-2,-38,4,3,'#ffffff');ell(cx,0,-34,5,3.6,'#f6b93a');line(cx,INK,1.5,'M-1-37v6')},x])}}}
-function plansHtml(){return `<p class="purse">You have <b>${S.petals}</b> petals.</p>`+PLANS.map(p=>S.proj[p.id]?`<div class="plan have"><canvas data-o="${p.art}" data-z="${PLAN_Z[p.art]}"></canvas><div><h3>${p.name}</h3><small>${p.does}</small></div><b>Built</b></div>`:`<div class="plan"><canvas data-o="${p.art}" data-z="${PLAN_Z[p.art]}"></canvas><div><h3>${p.name}</h3><small>${p.does}</small></div><button class="go" data-plan="${p.id}" ${S.petals>=p.petals?'':'disabled'}>${p.petals}</button></div>`).join('')}
+function plansHtml(){return `<p class="purse">You have <b>${S.petals}</b> petals.</p>`+[...PLANS.filter(p=>!S.proj[p.id]).slice(0,vh<560?3:4),...PLANS.filter(p=>S.proj[p.id])].map(p=>S.proj[p.id]?`<div class="plan have"><canvas data-o="${p.art}" data-z="${PLAN_Z[p.art]}"></canvas><div><h3>${p.name}</h3></div><b>Built</b></div>`:`<div class="plan"><canvas data-o="${p.art}" data-z="${PLAN_Z[p.art]}"></canvas><div><h3>${p.name}</h3><small>${p.does}</small></div><button class="go" data-plan="${p.id}" ${S.petals>=p.petals?'':'disabled'}>${p.petals}</button></div>`).join('')}
 const PLAN_Z={dock:.8,hive:1,stand:.5,mill:.42,vault:.7,dome:.6,gilt:.5};
 function plansWire(){each('[data-plan]',d=>{const p=PLANS.find(p=>p.id===d.plan);if(S.proj[p.id]||S.petals<p.petals)return;S.petals-=p.petals;S.proj[p.id]=1;if(p.id==='gilt'){const m=one(S.pal)||one(team()[0]);S.proj.who=m?.id||'dandelo';S.proj.whof=m?.f||0}layProj();if(hit(P.x,P.y))P.y+=1.2;sfx.win();buzz([30,50,30]);save();hud();shut();toast(`${p.name}: built! ${p.does}`)})}
 

@@ -35,7 +35,9 @@ const HUES={
 };
 const WILD_HUES=['dawn','honey','frost','mint','dusk'], BRED=Object.keys(HUES).filter(h=>HUES[h].of);
 const ONES={hue:.035, mutate:.06, hearts:[0,12,40,90,170,280], names:['Pip','Moss','Biscuit','Clementine','Nettle','Button','Marzipan','Fig','Tansy','Pickle','Juno','Waffle','Bramble','Olive','Pudding','Sprig','Wren','Toffee','Hazel','Bean','Poppet','Rhubarb','Dot','Sorrel','Crumpet','Maple','Bumble','Peaches','Truffle','Winnie','Sage','Noodle']};
-const TINT={}, tinted=(id,h)=>TINT[id+h]??=(p=>({...p,hue:h,a:mix(p.a,.86,HUES[h].a),b:mix(p.b,.86,HUES[h].b),c:mix(p.c,.6,HUES[h].c),l:mix(p.l,.22,HUES[h].a)}))(PLANT[id]);
+// a dark face stays dark, or the eyes would disappear
+const pale=c=>parseInt(c.slice(1,3),16)+parseInt(c.slice(3,5),16)+parseInt(c.slice(5,7),16)>380;
+const TINT={}, tinted=(id,h)=>TINT[id+h]??=(p=>({...p,hue:h,a:mix(p.a,.86,HUES[h].a),b:mix(p.b,.86,HUES[h].b),c:pale(p.c)?mix(p.c,.6,HUES[h].c):p.c,l:mix(p.l,.22,HUES[h].a)}))(PLANT[id]);
 
 const oneOf=L=>L[Math.floor(Math.random()*L.length)], K=k=>S.mine?.[k]?.id??k, one=k=>S.mine?.[k];
 const callIt=k=>{const m=one(k);return m?m.n||formName(m.id,m.f):formName(k,formOf(k))};
