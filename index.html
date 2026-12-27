@@ -16,14 +16,17 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-hud="C">
 <canvas id="world" aria-label="The town of Fernwhistle"></canvas>
 
 <div id="hud" hidden>
-  <div id="stats"><button id="bGuide2"><b id="nFound">0</b><i id="nAll"></i> plants</button><span id="sky"></span><span><b id="nPetal">0</b> petals</span></div>
-  <button id="goal" aria-label="Your story"></button>
+  <div id="top">
+    <button id="goal" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.8 3.2 1.3-6.5L2.7 9.4l6.5-.8z"/></svg><span id="goT"></span></button>
+    <div id="purse"><span id="sky" role="img"></span><span id="pet"><svg viewBox="0 0 24 24" aria-hidden="true"><g><ellipse cx="12" cy="6.2" rx="3.6" ry="4.4"/><ellipse cx="12" cy="6.2" rx="3.6" ry="4.4" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.2" rx="3.6" ry="4.4" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.2" rx="3.6" ry="4.4" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.2" rx="3.6" ry="4.4" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2.9"/></svg><b id="nPetal" aria-label="petals">0</b></span></div>
+  </div>
   <div id="gBar"><button id="gRun" class="go">Run home</button><button id="gSend">Send Wren</button><button id="gBack">Go back to where you were</button></div>
   <button id="bUpdate" class="go" hidden>Update ready, tap to get it</button>
+  <button id="bMore" aria-expanded="false">Menu</button>
   <nav>
     <button id="bBag">Bag</button><button id="bTeam">Team</button><button id="bGuide">Guide</button><button id="bMap">Map</button><button id="bMenu">Menu</button>
   </nav>
@@ -32,7 +35,6 @@
 </div>
 <div id="stick" hidden><i></i></div>
 <div id="place" aria-live="polite"></div>
-<div id="toasts" aria-live="polite"></div>
 
 <section id="meet" hidden aria-label="Meeting a plant">
   <canvas id="meetArt"></canvas>

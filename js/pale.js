@@ -1,6 +1,6 @@
 // Greywater Isle, south of Tidewick: hidden in fog until the third chapter. Everything on it is grey
 // until the story gives it its colour back (World.bright).
-const VESPER={id:'vesper',name:'Vesper',x:75.5,y:44.3,hat:'#8d8a99',coat:'#5c5870',skin:'#e6c3ad',hair:'#d8d4dc'};
+const VESPER={id:'vesper',name:'Vesper',x:74.55,y:44.4,hat:'#8d8a99',coat:'#5c5870',skin:'#e6c3ad',hair:'#d8d4dc'};
 // The faded plants of chapter 3: who, where it stands, and what it gives away once it has its colour back.
 const FADED=[
   {id:'dandelo', x:6.5, y:23.6,say:'Its gold comes flooding back! Tangled in its fluff is a piece of a silver bell, cold and wet with fog.'},
