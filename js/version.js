@@ -1,2 +1,2 @@
 // Made by tools/stamp.mjs.
-const VERSION_='2.0 (3c03)';
+const VERSION_='2.0 (661e)';

@@ -10,7 +10,9 @@ const hs=Object.fromEntries(HANDS.map(h=>[h.id,{x:h.x,y:h.y,dir:0,step:0,t:0,job
 let awayNote=0, awayWho=[], S=fresh(), playing=false, cloud=null, cloudOk=false, dirty=false;
 const good=s=>s&&s.v===1&&Array.isArray(s.plots)&&s.plots.length>=BEDS.start&&s.plots.length<=BEDS.max&&typeof s.seen==='object';
 const weight=s=>s.gen*1e6+found(s)*1000+blooms(s)*300+Object.keys(s.tools).length*200+Object.keys(s.got).length*50+Object.keys(s.q).length*50+(s.plots.length-BEDS.start)*50+(s.help||0)*50+(s.done||0)*20+Object.keys(s.own||{}).length*20+(s.deco||[]).length*5+Object.values(s.pw||{}).reduce((n,p)=>n+lvOf(p.xp)*2+p.f*25,0)+Object.keys(s.wins||{}).length*60+Object.keys(s.land||{}).length*150+Object.keys(s.hands||{}).length*50+((s.pots||[]).length-CRAFT.pots)*40*(s.pots?1:0)+(s.made||0)*5+(s.clues||[]).reduce((a,b)=>a+b,0)*50+(s.vesper||0)*100+(s.ended3?300:0)+Object.keys(s.gold||{}).length*40+Object.values(s.mine||{}).reduce((n,m)=>n+10+(m.b||0)*.2+lvOf(m.xp),0)+Object.keys(s.proj||{}).length*150+Object.keys(s.fish||{}).length*10+(s.ended4?300:0);
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return good(s)?s:null}catch{return null}};
+// a game from before version 2 is copied aside, untouched, before it is turned into the new kind
+const keepOld=raw=>{const k=KEY+'-before2';try{if(!localStorage.getItem(k))localStorage.setItem(k,raw)}catch{}};
+const load=()=>{try{const raw=localStorage.getItem(KEY),s=JSON.parse(raw);if(!good(s))return null;if(!s.mine)keepOld(raw);return s}catch{return null}};
 function save(){if(Saves.locked||visiting)return;S.t=Date.now();dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 const keen=()=>S.mode!=='easy';
 let visiting=null;   // your own game, kept safe while you walk round a friend's garden (friends.js)
