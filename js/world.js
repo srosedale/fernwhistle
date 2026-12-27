@@ -1,6 +1,6 @@
 // The town map. Built from rectangles so it is easy to move things around.
 const W=88, H=53, T=48, W0=44;  // the first town is the left half, Tidewick (coast.js) the right
-const H0=40;  // the towns end here; the farmland south of them is in land.js
+const H0=40, H1=53;  // the towns end here; the farmland south of them is in land.js
 const GRASS=0, PATH=1, WATER=2, WOOD=3, CAVE=4, PLAZA=5, SOIL=6, BRIDGE=7, SAND=8, CLIFF=9, SHALLOW=10, ASH=11;
 const World = (()=>{
   const ground=new Uint8Array(W*H), solid=new Uint8Array(W*H), patch=new Array(W*H).fill(null), objs=[];
