@@ -2,6 +2,7 @@
 // Each player has a town save and a quiet garden save. The first player uses the plain key names,
 // so games saved before there were players still load. Inside Claude the account already separates
 // people, so only the "copy my save" half is shown there.
+if(navigator.standalone)document.documentElement.classList.add('ios-app');   // see the top of style.css
 const Saves=(()=>{
 const web=!window.claude, LIST='fernwhistle-players', TOWN='fernwhistle-save', GARDEN='fernwhistle-garden';
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');

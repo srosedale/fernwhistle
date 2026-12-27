@@ -29,8 +29,8 @@ let pushing=false;
 setInterval(async()=>{if(!cloudOk||!dirty||pushing||visiting)return;pushing=true;dirty=false;try{await cloud.set(JSON.parse(JSON.stringify(S)))}catch{dirty=true}pushing=false},8000);
 
 // ---------- camera and painting ----------
-let vw=0,vh=0,dpr=1,Z=1,cam={x:0,y:0};const chunks=new Map(), CH=8;
-function size(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);Z=Math.max(vw/(T*19),vh/(T*19),Math.min(vw,vh)/(T*8.6));cv.width=vw*dpr;cv.height=vh*dpr;chunks.clear();snapCam()}
+let vw=0,vh=0,safeT=0,dpr=1,Z=1,cam={x:0,y:0};const chunks=new Map(), CH=8;
+function size(){vw=innerWidth;vh=innerHeight;safeT=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;dpr=Math.min(devicePixelRatio||1,2);Z=Math.max(vw/(T*19),vh/(T*19),Math.min(vw,vh)/(T*8.6));cv.width=vw*dpr;cv.height=vh*dpr;chunks.clear();snapCam()}
 function camTarget(){const w=vw/Z/T,h=vh/Z/T;return{x:Math.max(0,Math.min(W-w,P.x-w/2)),y:zoneOf(P.x,P.y)==='sky'?Math.max(H1,Math.min(H-h,P.y-.6-h/2)):Math.max(0,Math.min(H1-h,P.y-.6-h/2))}}
 const P={x:14,y:19.4,dir:0,step:0,vx:0,vy:0};
 function snapCam(){cam=camTarget()}

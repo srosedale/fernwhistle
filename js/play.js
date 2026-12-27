@@ -79,7 +79,7 @@ function tick(dt){clock+=dt;music();if(Cozy.on)return Cozy.tick(dt);if(Sc)return
   {const r=!visiting&&S.tools.rake&&(Math.hypot(P.x-9.5,P.y-19)<8.5||LAND.some(l=>S.land[l.id]&&P.x>l.x0-2&&P.x<l.x1+3&&P.y>40&&P.y<51));$('rake').hidden=!r;if(!r&&raking)setRake(false)}
   if((spawnT-=dt)<0){spawnT=2.5;spawn()}
   if((saveT+=dt)>6&&playing){saveT=0;save()}}
-function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;requestAnimationFrame(frame);if(!window.__hold)tick(dt)}
+function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;requestAnimationFrame(frame);if(innerWidth!==vw||innerHeight!==vh)dispatchEvent(new Event('resize'));if(!window.__hold)tick(dt)}
 
 window.claude?.hot?.snapshot?.(()=>({save:S,playing}));
 function boot(d){size();const s=good(d?.save)?d.save:load();if(s)adopt(s);for(let i=0;i<5;i++)spawn();hud();if(d?.playing)$('bPlay').click();connect();requestAnimationFrame(frame)}

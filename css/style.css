@@ -1,6 +1,14 @@
 @font-face{font-family:Gaegu;font-weight:700;font-display:swap;src:url(../fonts/gaegu.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#33203d;--cream:#fff6e6;--plum:#4a2f5c;--coral:#ef4f56;--sun:#ffd23f;--line:#ecd8c0}
+:root{--top:env(safe-area-inset-top,0px)}
+/* The installed game on an iPhone. iOS 26 makes the page one clock-strip too short, which leaves an empty band at the
+   bottom, until the page asks for that height back (WebKit bug 301108). It also blurs the top of the page to a little
+   below the clock, so everything up there starts lower. scroll-padding-top only hands the number to size() in core.js. */
+html{scroll-padding-top:var(--top)}
+html.ios-app{--top:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px)*.6,32px));min-height:min(100vh,calc(100% + env(safe-area-inset-top,0px)))}
+/* newly installed copies keep the clock above the page: this unseen strip gives iOS a plain colour to put behind it, not a blur */
+#edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:99;pointer-events:none;background:#c6dd8f;-webkit-background-clip:text;background-clip:text}html:not(.ios-app) #edge{display:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#93cf77;color:var(--ink);font:600 19px/1.3 Gaegu,Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -22,7 +30,7 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
 #place{position:fixed;left:0;right:0;top:24%;text-align:center;font:800 38px/1.05 Gaegu,Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke:7px var(--plum);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .4s}
 #place.on{opacity:1}
 #shade{position:fixed;inset:0;background:rgba(42,24,64,.45);z-index:4}
-#sheet{position:fixed;left:0;right:0;bottom:0;max-height:84%;margin:auto;max-width:620px;background:var(--cream);border-radius:26px 26px 0 0;z-index:5;display:flex;flex-direction:column;animation:up .22s ease-out}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:min(84%,calc(100% - var(--top) - 6px));margin:auto;max-width:620px;background:var(--cream);border-radius:26px 26px 0 0;z-index:5;display:flex;flex-direction:column;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px)}}
 #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 10px}
 #sheet h2{font-size:30px;line-height:1.1}
@@ -99,7 +107,7 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
 .starter{position:sticky;bottom:calc(-1*max(22px,env(safe-area-inset-bottom,0px)));margin-bottom:-14px;z-index:1;padding:12px 0 max(18px,env(safe-area-inset-bottom,0px));display:grid;background:linear-gradient(transparent,var(--cream) 25%)}
 .versus h3,.ours h3{margin:0!important;font-size:19px!important}.versus .card{padding:3px 2px 6px;font-size:17px;line-height:1.2;gap:1px}.versus .card canvas{width:48px;height:50px}.versus .type{padding:0 7px}
 .ours .card canvas{width:62px;height:65px}.ours .card{gap:1px;padding:5px 3px 8px}.ours button.plain{min-height:44px;padding:6px}
-#sheet:has(.versus){max-height:95%}
+#sheet:has(.versus){max-height:min(95%,calc(100% - var(--top) - 6px))}
 .fcard{gap:4px;padding:8px 10px}.whose.tag{color:#fff;background:#b8323f;border-radius:8px;padding:2px 8px}#myCard .whose.tag{color:#fff;background:#2f7f4f}
 @media (orientation:landscape) and (max-height:620px){
   #shBody:has(.versus){grid-template-columns:minmax(150px,1fr) minmax(0,2.1fr);gap:10px}#shBody:has(.versus)>:not(.versus):not(.ours){grid-column:1/-1}#sheet:has(.versus){max-width:760px}
@@ -109,9 +117,9 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* the quiet garden */
 #cozy{position:fixed;inset:0;z-index:3;background:#6fb56a}
 #czArt{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#czTop{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}#czTop button{pointer-events:auto;white-space:nowrap;padding:10px 12px;box-shadow:0 3px 0 #c9ad8c}#czTop .gap{flex:1}
+#czTop{position:absolute;top:max(10px,var(--top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}#czTop button{pointer-events:auto;white-space:nowrap;padding:10px 12px;box-shadow:0 3px 0 #c9ad8c}#czTop .gap{flex:1}
 #czCount{background:var(--plum);color:var(--cream);border-radius:22px;padding:9px 13px;font-size:17px;font-weight:800;white-space:nowrap}
-#czSide{position:absolute;right:10px;top:max(66px,calc(env(safe-area-inset-top,0px) + 56px));display:grid;gap:7px;justify-items:end}#czSide button{min-width:46px;box-shadow:0 3px 0 #c9ad8c}#czIn,#czOut{font-size:26px;padding:6px}
+#czSide{position:absolute;right:10px;top:max(66px,calc(var(--top) + 56px));display:grid;gap:7px;justify-items:end}#czSide button{min-width:46px;box-shadow:0 3px 0 #c9ad8c}#czIn,#czOut{font-size:26px;padding:6px}
 #czLow{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 8px max(10px,env(safe-area-inset-bottom,0px))}#czLow>*{pointer-events:auto}
 #czTip{background:var(--plum);color:var(--cream);border-radius:14px;padding:9px 15px;max-width:430px;text-align:center;font-size:18px;line-height:1.35;pointer-events:none!important}
 #czTools{display:flex;gap:4px;background:var(--cream);border-radius:20px;padding:5px;max-width:100%}#czTools button{padding:8px 9px;font-size:18px;background:transparent;border-radius:15px}#czTools [aria-pressed=true]{background:var(--coral);color:#fff}
@@ -151,9 +159,9 @@ textarea{resize:none;font-size:19px;word-break:break-all}
 #install{background:#dff0cb;border-radius:14px;padding:9px 12px;font-size:17px;line-height:1.35}
 #bUpdate{display:block;margin:8px auto 0}
 /* clear of the notch, the clock and the rounded corners */
-#hud{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+#hud{padding-top:max(10px,var(--top));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 #hud nav{left:max(12px,env(safe-area-inset-left,0px))}
-#meetTop{top:max(16px,env(safe-area-inset-top,0px))}#czLow{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#meetTop{top:max(16px,var(--top))}#czLow{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #czTop{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px))}#czSide{right:max(10px,env(safe-area-inset-right,0px))}#act{right:max(16px,env(safe-area-inset-right,0px))}
 @media(max-height:560px){#install:not([hidden])~.how{display:none}}@media(max-height:430px){#title .how{display:none}}
 
@@ -211,18 +219,18 @@ button.card{font-size:18px;line-height:1.05}button.card small{font-size:16px}#sh
 #purse{flex:none;min-height:46px;padding:0 4px;filter:drop-shadow(0 0 1px #fffdf6) drop-shadow(0 0 1px #fffdf6) drop-shadow(0 0 2px #fffdf6) drop-shadow(0 0 3px #fffdf6)}
 #bMore{position:absolute;left:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));background:rgba(255,253,246,.95);font-size:21px}
 #hud:not(.open) nav{display:none}#hud nav{bottom:72px;flex-direction:column}#hud nav button{text-align:left;font-size:21px;padding:10px 18px}#act{bottom:20px}
-#rake{left:108px;bottom:max(14px,env(safe-area-inset-bottom,0px))}#bMore{left:max(12px,env(safe-area-inset-left,0px));min-width:84px}@media(max-height:560px){#hud nav{flex-direction:row}#hud nav button{padding:10px}}
+#rake{left:calc(max(12px,env(safe-area-inset-left,0px)) + 96px);bottom:max(14px,env(safe-area-inset-bottom,0px))}#bMore{left:max(12px,env(safe-area-inset-left,0px));min-width:84px}@media(max-height:560px){#hud nav{flex-direction:row}#hud nav button{padding:10px}}
 
 /* a plant and what it can become */
 .become{display:grid;grid-template-columns:44px 1fr 24px 1fr 44px;align-items:center;justify-items:center;gap:4px}.become:not(:has(.to)){grid-template-columns:44px 1fr 44px}.become>div{display:grid;justify-items:center;gap:2px;text-align:center;font-size:19px}.become canvas{width:118px;height:124px}.become small{font-size:19px;line-height:1.1}.become .to{font-size:44px;line-height:1;color:#b8472f}.become button{font-size:30px;padding:0;width:44px;height:56px}
 .count{display:flex;justify-content:space-between;align-items:baseline}.count b{font-size:22px}.evo{background:#d25a49;color:#fff;border-radius:9px 12px 8px 11px;padding:4px 12px;font-size:17px;line-height:1.1}.card.ready{background:#e4f0d0}.card .bar{width:76%;height:10px;margin-top:3px}.card .grown{color:#4f7d42}
 details{background:#fff;border:1.3px solid #c9b8a8;border-radius:var(--edge);padding:0 14px}details[open]{padding-bottom:14px}details>*+*{margin-top:9px}details>summary+*{margin-top:0}summary{font-size:21px;line-height:1.1;padding:13px 0;cursor:pointer}details ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}details li{background:#f6e7d2;border-radius:9px 12px 8px 11px;padding:4px 10px;font-size:18px}details li.ok{background:#bfe3a4}
-@media(max-height:560px){.become canvas{width:84px;height:88px}#sheet:has(.become){max-height:97%}#sheet:has(.become) #shBody{gap:8px}#sheet:has(.become) header{padding:8px 18px 4px}.tool.evolve{padding:9px 14px;gap:5px}}
+@media(max-height:560px){.become canvas{width:84px;height:88px}#sheet:has(.become){max-height:min(97%,calc(100% - var(--top) - 6px))}#sheet:has(.become) #shBody{gap:8px}#sheet:has(.become) header{padding:8px 18px 4px}.tool.evolve{padding:9px 14px;gap:5px}}
 #shBody{grid-auto-rows:max-content}
 
 /* ---- tabs, pages and the plant page ---- */
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:19px;background:#f3e8d6}.tabs [aria-selected=true]{background:#bfe3d6}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:430px){.g4{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:560px){.g4{grid-template-columns:repeat(5,minmax(0,1fr))}.g2{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:479px){.g4{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:560px){.g4{grid-template-columns:repeat(5,minmax(0,1fr))}.g2{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .g4 .card canvas,.g2 .card canvas{width:66px;height:69px}.pager{display:flex;justify-content:center;align-items:center;gap:14px}.pager button{width:56px;font-size:28px;padding:0}.pager span{min-width:64px;text-align:center}
 .pp{display:flex;align-items:center;gap:10px}.pp>div:first-of-type{flex:none}.pp canvas{width:112px;height:118px;display:block}.pp>button{flex:none;width:44px;height:56px;padding:0;font-size:30px}.pp .info{flex:1;display:grid;gap:5px;justify-items:start}.pp .info button{min-height:40px;padding:4px 14px;font-size:18px}
 .facts{display:grid;gap:5px}.dots{display:flex;gap:3px;justify-content:center}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.3px solid #5a4a4c;margin-right:5px;vertical-align:-1px}.dots .dot{margin:0;width:11px;height:11px}
@@ -240,16 +248,19 @@ details{background:#fff;border:1.3px solid #c9b8a8;border-radius:var(--edge);pad
 #mPick button{background:#d8ebc0;min-height:56px}#mPick .go{background:#d25a49}
 /* the little scenes */
 #scene{position:fixed;inset:0;z-index:12;background:#3a2d50;outline:0;cursor:pointer}#sceneC{position:absolute;inset:0;width:100%;height:100%}
-#scT{position:absolute;left:0;right:0;top:max(9%,env(safe-area-inset-top,0px));text-align:center;opacity:0;transform:translateY(12px);transition:.35s;padding:0 16px}#scT.on{opacity:1;transform:none}#scT h2{font-size:clamp(34px,9vw,52px);line-height:1;-webkit-text-stroke:9px #fffdf6;paint-order:stroke fill}#scT p{font-size:27px;-webkit-text-stroke:7px #fffdf6;paint-order:stroke fill}
+#scT{position:absolute;left:0;right:0;top:max(9%,var(--top));text-align:center;opacity:0;transform:translateY(12px);transition:.35s;padding:0 16px}#scT.on{opacity:1;transform:none}#scT h2{font-size:clamp(34px,9vw,52px);line-height:1;-webkit-text-stroke:9px #fffdf6;paint-order:stroke fill}#scT p{font-size:27px;-webkit-text-stroke:7px #fffdf6;paint-order:stroke fill}
 #scSkip{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom,0px));text-align:center;font-size:20px;-webkit-text-stroke:6px #fffdf6;paint-order:stroke fill}
 /* five moves: the free one runs across the top */
 #fMoves button:first-child:nth-last-child(5){grid-column:1/-1;min-height:42px}@media(min-width:560px){#fMoves button:first-child:nth-last-child(5){grid-column:auto;min-height:50px}}
 #hud.visit nav,#hud.visit #bMore,#hud.visit #pet{display:none}
-@media(max-height:560px){.pp canvas{width:80px;height:84px}.tool.evolve .become canvas{width:66px;height:69px}.g4 .card canvas,.g2 .card canvas{width:52px;height:55px}#sheet{max-height:96%}#shBody{gap:9px}#sheet header{padding:8px 18px 4px}}
+@media(max-height:560px){.pp canvas{width:80px;height:84px}.tool.evolve .become canvas{width:66px;height:69px}.g4 .card canvas,.g2 .card canvas{width:52px;height:55px}#sheet{max-height:min(96%,calc(100% - var(--top) - 6px))}#shBody{gap:9px}#sheet header{padding:8px 18px 4px}}
 .tabs{flex-wrap:nowrap}.tabs button{white-space:nowrap}@media(max-width:480px){.tabs{gap:4px}.tabs button{padding:6px 5px;font-size:17px}}
-.pp canvas{max-width:none!important}#sheet:has(.tabs){max-height:94%}.plan.slim{grid-template-columns:1fr auto}.plan.have{padding:4px 12px}.plan.have:not(.slim) canvas{width:44px;height:46px;justify-self:center}
+.pp canvas{max-width:none!important}#sheet:has(.tabs){max-height:min(94%,calc(100% - var(--top) - 6px))}.plan.slim{grid-template-columns:1fr auto}.plan.have{padding:4px 12px}.plan.have:not(.slim) canvas{width:44px;height:46px;justify-self:center}
 @media(orientation:landscape) and (max-height:480px){#sheet{max-width:780px}#shBody:has(.pp):has(.tabs){grid-template-columns:250px minmax(0,1fr);gap:8px 14px;align-items:start}#shBody:has(.pp):has(.tabs)>*{grid-column:2}#shBody:has(.tabs)>.pp{grid-column:1;grid-row:1/span 3}#shBody:has(.tabs)>.pp+.pair{grid-column:1;grid-row:4/span 2}.pp .hearts{font-size:14px!important}
 .pp>button{width:36px}.pp .info button{display:none}}
 .plan.special{background:#fbeabc}.two{display:grid;gap:5px}.two button{min-height:40px;font-size:18px;padding:5px 10px}
 #mapc{width:100%;border-radius:16px}@media(max-height:560px){#shBody:has(#mapc){grid-template-columns:auto minmax(150px,1fr)}#mapc{width:auto;max-width:62vw!important;height:auto;max-height:78vh;grid-row:1/4}}
 @media(max-height:560px){.pp .info button{min-height:44px;padding:4px 10px}.pp .hearts{font-size:18px;letter-spacing:0}.pp{gap:6px}}
+/* the narrowest phones, and larger ones set to Larger Text */
+@media(max-width:350px){.g4{gap:6px}.g4 .card{font-size:15.5px;padding:6px 1px 9px}.g4 .card b,.g4 .card .nm,.trio .card{font-size:15.5px}.g4 .card small{font-size:14.5px}.pp{gap:4px}.pp canvas{width:84px;height:88px}.pp>button{width:30px}.pp .info .hearts{font-size:17px;letter-spacing:0}.pp .info button{padding:4px 9px}#meetTop p{font-size:17px}#meetTop span{font-size:17px;letter-spacing:0}#czTools button{padding:8px 4px;font-size:16px}#czTop{gap:5px}#czTop button{padding:10px 9px;font-size:18px}}
+#fHelp{min-width:44px}@media(max-width:392px){.pp .info .hearts{font-size:18px;letter-spacing:0}}@media(max-width:350px){.pp .info .hearts{font-size:17px}}

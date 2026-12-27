@@ -66,8 +66,8 @@ function leaveFight(){if(!B||B.phase!=='end')return;const ready=!B.friend&&B.min
   else if(kept)naming(kept);
   else if(ready)toast(`${ready.name} is ready to evolve. Open Team to see.`)}
 // Two rows, rival above and you below. Each row holds a plant and its own card, so nothing can overlap.
-function stage(){$('fight').classList.toggle('tight',vh<470);const r=$('fightBox').getBoundingClientRect(),W=Math.min(vw,640),X=(vw-W)/2,H=r.top,h=(H-24)/2;
-  const rows=[{x:X+8,y:16+h,w:W-16,h},{x:X+8,y:8,w:W-16,h}],cw=Math.min(280,Math.max(176,(W-16)*.56));
+function stage(){$('fight').classList.toggle('tight',vh<470);const r=$('fightBox').getBoundingClientRect(),W=Math.min(vw,640),X=(vw-W)/2,H=r.top,t=8+safeT,h=(H-t-16)/2;
+  const rows=[{x:X+8,y:t+8+h,w:W-16,h},{x:X+8,y:t,w:W-16,h}],cw=Math.min(280,Math.max(176,(W-16)*.56));
   rows.forEach((q,s)=>{const el=$(s?'foeCard':'myCard'),room=q.w-cw-8;el.style.width=cw+'px';el.style.left=(s?q.x+8:q.x+q.w-cw-8)+'px';el.style.top=q.y+Math.max(4,(h-el.offsetHeight)/2)+'px';q.k=Math.max(.3,Math.min(2.1,(h-16)/136,room/128));q.px=s?q.x+q.w-room/2:q.x+room/2;q.py=q.y+h/2+62*q.k});return{rows,top:H,X,W}}
 function paintFight(dt){const c=fg;B.t+=dt;if(B.phase==='say'&&!sheetOpen&&(B.wait-=dt)<=0)beat();if(!B)return;
   let[s1,s2,g1,g2]=scene(B.area);const nt=B.area==='hollow'?0:night();if(nt>.05)[s1,s2,g1,g2]=[mix(s1,nt*.8,'#1c1a4a'),mix(s2,nt*.65,'#3a3478'),mix(g1,nt*.5,'#1c1a4a'),mix(g2,nt*.55,'#1c1a4a')];

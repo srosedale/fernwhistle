@@ -1,5 +1,5 @@
 // Made by tools/stamp.mjs. Do not edit by hand.
-const VERSION='661ecc79b29e', CACHE='fernwhistle-'+VERSION;
+const VERSION='b60fcac8e1c5', CACHE='fernwhistle-'+VERSION;
 const FILES=["index.html","manifest.webmanifest","css/style.css","fonts/gaegu.woff2","fonts/nunito.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","js/app.js","js/art-more.js","js/art-new.js","js/art.js","js/battle.js","js/coast.js","js/core.js","js/cozy.js","js/data.js","js/fight.js","js/friends.js","js/garden.js","js/land.js","js/life.js","js/meet.js","js/ones.js","js/paint.js","js/pale.js","js/play.js","js/saves.js","js/scenes.js","js/screens.js","js/sky.js","js/sound.js","js/story.js","js/team.js","js/town.js","js/world.js","js/version.js"];
 const url=f=>new URL(f,registration.scope).href;
 // The version in the address keeps a cache on the way from handing back an older file.

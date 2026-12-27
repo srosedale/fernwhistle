@@ -15,8 +15,10 @@ const glow=(c,x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addCo
 const confetti=(c,t,L,x,y)=>{for(let i=0;i<46;i++){const a=i*2.39,v=90+(i*53%130),u=t*.9,X=x+Math.cos(a)*v*easeOut(Math.min(1,u))*2,Y=y+Math.sin(a)*v*easeOut(Math.min(1,u))*1.3+u*u*70;c.globalAlpha=Math.max(0,1-t/3.4);petals(c,X,Y,4,0,9+i%5,3.4,L[i%L.length],t*3+i)}c.globalAlpha=1};
 const scSay=(s,at,f)=>{if(s.t>=at&&!s[at]){s[at]=1;if(!s.skipped)f()}};
 
+// how much room there is between the title of a scene and the ground at y
+const underTitle=y=>y-Math.max(vh*.09,safeT)-100;
 function evolveScene(u,was,then){const m=one(u),id=m.id,p=m.c?tinted(id,m.c):PLANT[id],old=callIt_(m,was);let[a,b,g1,g2]=scene(PLANT[id].area)||SCENE.lanes;
-  play({end:calm?1.2:4.1,then,title:`<h2>${esc(old)} evolved!</h2><p>${KIN[id][m.f]}</p>`,draw(c,t,s){const K=Math.min(vw/190,vh/230)*(m.f>1?.84:1),x=vw/2,y=vh*.66,go=calm?part(t,.2,.8):part(t,.6,3.4),done=go>=1;
+  play({end:calm?1.2:4.1,then,title:`<h2>${esc(old)} evolved!</h2><p>${KIN[id][m.f]}</p>`,draw(c,t,s){const x=vw/2,y=vh*(vh<560?.82:.66),K=Math.min(vw/190,vh/230,underTitle(y)/140)*(m.f>1?.84:1),go=calm?part(t,.2,.8):part(t,.6,3.4),done=go>=1;
     scSay(s,.5,()=>{sfx.rise();buzz([20,300,20,220,20,160,30,100,30,80,40])});if(done&&!s.pop){s.pop=1;s.at=t;sfx.burst();buzz([90,40,60])}
     const dark=easeIO(part(t,0,.8))*(done?1-part(t-s.at,0,.7):1);backdrop(c,PLANT[id].area,[a,b,g1,g2],vw,vh,vh*.5);c.fillStyle=`rgba(46,30,72,${dark*.78})`;c.fillRect(0,0,vw,vh);
     const since=done?t-s.at:0;if(done)sunrays(c,x,y-50*K,Math.hypot(vw,vh),t,'#fff3b8',.5*Math.min(1,since*2));glow(c,x,y-48*K,(60+go*90)*K,'#fffbe6',done?.75:go*.85);
@@ -29,7 +31,7 @@ function evolveScene(u,was,then){const m=one(u),id=m.id,p=m.c?tinted(id,m.c):PLA
 const callIt_=(m,f)=>m.n||formName(m.id,f);
 // a seedling opens for the first time
 function reveal(u,title,then){const m=one(u),p=m.c?tinted(m.id,m.c):PLANT[m.id],a=scene(PLANT[m.id].area)||SCENE.lanes;
-  play({end:calm?.8:2.7,then,title:`<h2>${esc(title)}</h2><p>${m.c?HUES[m.c].name+', ':''}${NATURES[m.nat].name.toLowerCase()}</p>`,draw(c,t,s){const K=Math.min(vw/200,vh/240),x=vw/2,y=vh*.64,o=calm?1:part(t,1.7,2);backdrop(c,PLANT[m.id].area,a,vw,vh,vh*.5);glow(c,x,y-40*K,110*K,'#fffbe6',.4+.5*part(t,.5,1.7));if(o)sunrays(c,x,y-44*K,Math.hypot(vw,vh),t,m.c?HUES[m.c].b:'#fff3b8',.45);
+  play({end:calm?.8:2.7,then,title:`<h2>${esc(title)}</h2><p>${m.c?HUES[m.c].name+', ':''}${NATURES[m.nat].name.toLowerCase()}</p>`,draw(c,t,s){const x=vw/2,y=vh*(vh<560?.82:.64),K=Math.min(vw/200,vh/240,underTitle(y)/140),o=calm?1:part(t,1.7,2);backdrop(c,PLANT[m.id].area,a,vw,vh,vh*.5);glow(c,x,y-40*K,110*K,'#fffbe6',.4+.5*part(t,.5,1.7));if(o)sunrays(c,x,y-44*K,Math.hypot(vw,vh),t,m.c?HUES[m.c].b:'#fff3b8',.45);
     scSay(s,.35,()=>{sfx.pop();buzz(15)});scSay(s,.8,()=>{sfx.pop();buzz(15)});scSay(s,1.25,()=>{sfx.pop();buzz(25)});if(o&&!s.pop){s.pop=1;s.at=t;m.c?sfx.gold():sfx.burst();buzz(m.c?[60,40,60,40,100]:[70,30,40])}
     ell(c,x,y+3,44*K,10*K,'#a97a5a');ell(c,x,y,40*K,8*K,'#c0906a');c.save();c.translate(x,y);
     if(!o){const w=[.35,.8,1.25].reduce((n,q)=>n+(t>q&&t<q+.3?Math.sin((t-q)*40)*.12*(1-(t-q)/.3):0),0),g=.5+.5*part(t,0,.9)+(t>1.25?.12:0);c.rotate(w);c.scale(K*g,K*g);line(c,'#5f9f4c',5,'M0 0Q3-14 0-26');shape(c,'#7dbb5c','M0-10Q-20-26-24-8Q-10-2 0-6Z');shape(c,'#8ecb6a','M0-10Q20-28 26-10Q12-2 0-6Z');ell(c,0,-42,15,20,p.b);shape(c,p.a,'M-15-40Q-14-64 0-66Q-6-46-2-24Q-14-26-15-40Z');shape(c,mix(p.a,.15,'#fff'),'M15-40Q14-64 0-66Q6-46 2-24Q14-26 15-40Z')}
