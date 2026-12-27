@@ -1,7 +1,7 @@
 // The town map. Built from rectangles so it is easy to move things around.
-const W=88, H=53, T=48, W0=44;  // the first town is the left half, Tidewick (coast.js) the right
+const W=88, H=100, T=48, W0=44;  // the first town is the left half, Tidewick (coast.js) the right
 const H0=40, H1=53;  // the towns end here; the farmland south of them is in land.js
-const GRASS=0, PATH=1, WATER=2, WOOD=3, CAVE=4, PLAZA=5, SOIL=6, BRIDGE=7, SAND=8, CLIFF=9, SHALLOW=10, ASH=11;
+const GRASS=0, PATH=1, WATER=2, WOOD=3, CAVE=4, PLAZA=5, SOIL=6, BRIDGE=7, SAND=8, CLIFF=9, SHALLOW=10, ASH=11, CLOUD=12, SNOW=13, STAR=14, TERR=15;
 const World = (()=>{
   const ground=new Uint8Array(W*H), solid=new Uint8Array(W*H), patch=new Array(W*H).fill(null), objs=[];
   const at=(x,y)=>y*W+x, inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
@@ -78,4 +78,4 @@ function layBeds(n){World.plots.forEach((p,i)=>{const k=World.at(p.x,p.y);World.
 layBeds(BEDS.start);
 function openGate(g){for(const [x,y] of g.tiles){const k=World.at(x,y);World.solid[k]=0;if(g.ground)World.ground[k]=g.ground[1]}}
 function shutGates(){for(const g of GATES)for(const [x,y] of g.tiles){const k=World.at(x,y);World.solid[k]=1;if(g.ground)World.ground[k]=g.ground[0]}}
-function areaAt(x,y){if(x>=59&&y>=32)return 'pale';if(y>=39)return x>=W0?'shore':'fields';if(x>=W0)return y<12.4?'cliffs':x>=78.5?'tide':x<53?'dunes':'town2';return y<13?(x>=28?'hollow':'woods'):x>=35&&y<28&&y>15?'isle':y>=29?'meadow':x<11?'lanes':'town'}
+function areaAt(x,y){if(y>=H1)return y<71?'star':x<24?'terrace':x>=42?'frost':'town3';if(x>=59&&y>=32)return 'pale';if(y>=39)return x>=W0?'shore':'fields';if(x>=W0)return y<12.4?'cliffs':x>=78.5?'tide':x<53?'dunes':'town2';return y<13?(x>=28?'hollow':'woods'):x>=35&&y<28&&y>15?'isle':y>=29?'meadow':x<11?'lanes':'town'}

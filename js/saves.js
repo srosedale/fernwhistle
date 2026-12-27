@@ -16,8 +16,9 @@ let locked=false, hooks=null;
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const run=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer());
 async function write(o){const u=new TextEncoder().encode(JSON.stringify(o));try{return'FERN1.'+b64(await run(u,new CompressionStream('deflate-raw')))}catch{return'FERN0.'+b64(u)}}
-async function read(text){const m=/FERN([01])\.([A-Za-z0-9+/=]+)/.exec(text.replace(/\s+/g,''));if(!m)return null;
-  try{let u=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(m[1]==='1')u=await run(u,new DecompressionStream('deflate-raw'));const o=JSON.parse(new TextDecoder().decode(u));
+async function open(text){const m=/FERN([01])\.([A-Za-z0-9+/=]+)/.exec(text.replace(/\s+/g,''));if(!m)return null;
+  try{let u=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(m[1]==='1')u=await run(u,new DecompressionStream('deflate-raw'));return JSON.parse(new TextDecoder().decode(u))}catch{return null}}
+async function read(text){try{const o=await open(text);
     const town=hooks.goodTown(o.town)?o.town:null,garden=hooks.goodGarden(o.garden)?o.garden:null;return town||garden?{town,garden}:null}catch{return null}}
 
 // ---------- screens ----------
@@ -46,5 +47,5 @@ function ready(h){hooks=h;label();$('bWho').onclick=players;if(!web)return;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   $('install').hidden=!ios||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;navigator.storage?.persist?.().catch(()=>{})}
 const ask=then=>web&&!me()?name(then):then();
-return{web,key,ready,ask,players,move,read,write,get locked(){return locked}}
+return{web,key,ready,ask,players,move,read,write,open,name:()=>me()?.name||'',get locked(){return locked}}
 })();

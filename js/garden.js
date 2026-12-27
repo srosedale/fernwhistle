@@ -1,11 +1,11 @@
 // ---------- hidden plants ----------
 let rustles=[], spawnT=0;
 const patchTiles={};World.objs.filter(o=>o.kind==='tuft').forEach(o=>(patchTiles[o.area]??=[]).push(o));
-const canShow=p=>!p.when||(p.when==='rain'?S.rain.on:p.when==='night'?phase()==='Night':['Dusk','Night'].includes(phase()));
-function spawn(){rustles=rustles.filter(r=>canShow(PLANT[r.id]));for(const a in patchTiles){const have=rustles.filter(r=>r.area===a);if(have.length>=AREAS[a].max)continue;
+const canShow=p=>!p.when||(SEASONS.some(s=>s.id===p.when)?p.when===season().id||!!S.proj.vault:p.when==='rain'?S.rain.on:p.when==='night'?phase()==='Night':['Dusk','Night'].includes(phase()));
+function spawn(){if(visiting)return rustles=[];rustles=rustles.filter(r=>canShow(PLANT[r.id]));for(const a in patchTiles){const have=rustles.filter(r=>r.area===a);if(have.length>=AREAS[a].max||(AREAS[a].sky&&!S.gates.sky))continue;
   const free=patchTiles[a].filter(o=>Math.hypot(o.x-P.x,o.y-P.y)>3&&!rustles.some(r=>Math.hypot(r.x-o.x,r.y-o.y)<2));if(!free.length)continue;
   const o=free[Math.floor(Math.random()*free.length)],pool=PLANTS.filter(p=>p.area===a&&canShow(p)),w=pool.map(p=>[0,5,3,1.4][p.rare]*(S.seen[p.id]?1:2.2)*(S.track===p.id?4:1)*(p.when?1.8:1)*(p.rare>1&&pal('luck')?2:1));let r=Math.random()*w.reduce((x,y)=>x+y),i=0;while((r-=w[i])>0)i++;
-  rustles.push({x:o.x,y:o.y,tx:o.tx,ty:o.ty,area:a,id:pool[i].id,bold:found(S)>=3&&!!S.seen[pool[i].id]&&S.track!==pool[i].id&&Math.random()<BATTLE.bold,born:clock})}}
+  rustles.push({x:o.x,y:o.y,tx:o.tx,ty:o.ty,area:a,id:pool[i].id,g:rollWild(pool[i].id),bold:found(S)>=3&&!!S.seen[pool[i].id]&&S.track!==pool[i].id&&Math.random()<BATTLE.bold,born:clock})}}
 
 // ---------- garden ----------
 // Every garden you own: the one at home, then bought land. Beds have one number across all of them,
@@ -15,19 +15,21 @@ const landOf=i=>i<100?null:LAND.find(l=>i>=l.base&&i<l.base+100), getP=i=>i<100?
 const eachBed=f=>{for(const g of gardens())g.P.forEach((p,k)=>f(p,g.base+k,g.pos[k],g))};
 const homeOf=i=>gardens().find(g=>i>=g.base&&i<g.base+100);
 const sprouted=(id)=>({id,g:0,w:WATER_FOR});
-function growAll(dt){for(const G_ of gardens())for(const p of G_.P){if(!p)continue;if(S.tools.sprinkler||G_.land?.glass||(playing&&S.rain.on))p.w=WATER_FOR;const wet=Math.min(dt,p.w);p.w=Math.max(0,p.w-dt);const was=p.g;p.g=Math.min(GROW*2,p.g+(wet+(dt-wet)*.5)*(p.f?HELPER.compost:1)*growRate(p,G_.land));
-    if(p.g>=GROW*2&&was<GROW*2){const n=PLANT[p.id].name;
-      if(!S.bloom[p.id]){S.bloom[p.id]=1;if(playing)toast(n+' is in bloom for the first time!');sfx.yes()}
-      if(Math.random()<GOLD.chance*(pal('luck')?2:1)){p.gold=1;if(playing){toast(`A golden ${n} has opened in ${G_.where}! Go and pick it yourself.`);sfx.win()}}}}
+// how much faster one of your own plants grows because of its traits, or a neighbour's
+const boost=(p,i)=>(has(p.u,'early')?1.33:1)*(has(p.u,'owl')&&night()>.5?2:1)*(has(p.u,'rain')&&S.rain.on?2:1)*(beside(i).some(j=>has(getP(j)?.u,'company'))?1.25:1);
+function growAll(dt){for(const G_ of gardens())G_.P.forEach((p,k)=>{if(!p)return;if(S.tools.sprinkler||G_.land?.glass||(playing&&S.rain.on)||has(p.u,'roots'))p.w=WATER_FOR;const wet=Math.min(dt,p.w);p.w=Math.max(0,p.w-dt);const was=p.g;p.g=Math.min(GROW*2,p.g+(wet+(dt-wet)*.5)*(p.f?HELPER.compost:1)*growRate(p,G_.land)*boost(p,G_.base+k));
+    if(p.g>=GROW*2&&was<GROW*2){const n=callIt(p.u||p.id);
+      if(!S.bloom[p.id]){S.bloom[p.id]=1;if(playing)toast(PLANT[p.id].name+' is in bloom for the first time!');sfx.yes()}
+      if(Math.random()<GOLD.chance*(pal('luck')?2:1)*(has(p.u,'lucky')?4:1)){p.gold=1;if(playing){toast(`A golden ${n} has opened in ${G_.where}! Go and pick it yourself.`);sfx.win()}}}});
   for(const h of PLANTS)if(h.from&&!(S.bag[h.id]>0)){const all=gardens();if(all.some(g=>g.P.some(p=>p&&p.id===h.id)))continue;let pair=false;S.mix??={};
     for(const g of all){const hole=g.P.findIndex((p,k)=>!p&&!g.hole[k]);if(hole<0)continue;
       if(!g.P.some((p,k)=>p&&p.id===h.from[0]&&stageOf(p)===2&&beside(g.base+k).some(j=>{const q=getP(j);return q&&q.id===h.from[1]&&stageOf(q)===2})))continue;
-      pair=true;S.mix[h.id]=(S.mix[h.id]||0)+dt;if(S.mix[h.id]>12){S.mix[h.id]=0;g.P[hole]=sprouted(h.id);S.seen[h.id]=(S.seen[h.id]||0)+1;if(playing){toast('A brand new sprout! '+h.name+' has popped up in '+g.where+'.');sfx.win()}save();hud()}break}
+      pair=true;S.mix[h.id]=(S.mix[h.id]||0)+dt;if(S.mix[h.id]>12){S.mix[h.id]=0;const first=!S.seen[h.id];g.P[hole]=sprouted(h.id);if(first)g.P[hole].u=keepOne(h.id,rollWild(h.id),{fresh:1,par:h.from.map(f=>PLANT[f].name)});S.seen[h.id]=(S.seen[h.id]||0)+1;if(playing){toast('A brand new sprout! '+h.name+' has popped up in '+g.where+'.');sfx.win()}save();hud()}break}
     if(!pair)S.mix[h.id]=0}
-  brew(dt)}
+  brew(dt*(S.proj.mill?2:1))}
 const growRate=(p,land)=>land?.glass?1:(keen()?KEEN.grow:EASY_GROW)[PLANT[p.id].rare];
 const beside=i=>{const a=posOf(i),g=homeOf(i);return g.pos.slice(0,g.P.length).flatMap((b,k)=>Math.abs(b.x-a.x)+Math.abs(b.y-a.y)===1?[g.base+k]:[])};
-const bloomPay=p=>Math.round(PAY.rare[PLANT[p.id].rare]*PAY.form[formOf(p.id)])*(p.gold?GOLD.pay:1);
+const bloomPay=p=>Math.round(PAY.rare[PLANT[p.id].rare]*PAY.form[formOf(p.u||p.id)]*(has(p.u,'nectar')?1.5:1))*(p.gold?GOLD.pay:1);
 const stageOf=p=>Math.min(2,Math.floor(p.g/GROW));
 
 // ---------- gophers ----------
@@ -38,7 +40,7 @@ let G=null, gNext=GOPHER.first, raid=0;
 const PINS=[{x:10,name:'second from the house'},{x:12,name:'closest to the house'},{x:8,name:'third from the house'},{x:6,name:'farthest from the house'}];
 const half=i=>PINS.findIndex(p=>World.plots[i].x===p.x||World.plots[i].x===p.x-1), bedAt=i=>[World.plots[i].x+.5,World.plots[i].y+.8];
 const guardOf=i=>S.wire[i]?'wire':[i,...beside(i)].some(j=>S.plots[j]&&PLANT[S.plots[j].id].guard&&S.plots[j].g>=GROW)?'plant':S.pin[half(i)]>0?'pin':null;
-function gopherCome(more,gang=1){const L=S.plots.map((p,i)=>p?i:-1).filter(i=>i>=0);if(!L.length)return;const i=L[Math.floor(Math.random()*L.length)],[x,y]=bedAt(i);
+function gopherCome(more,gang=1){if(visiting)return;const L=S.plots.map((p,i)=>p?i:-1).filter(i=>i>=0);if(!L.length)return;const i=L[Math.floor(Math.random()*L.length)],[x,y]=bedAt(i);
   G={i,x:Math.max(2.2,x-6),y:y+1.6,state:'travel',t:0,up:0,mood:'dig'};S.goph++;sfx.rustle();if(!more)toast(gang>1?`A gang of ${gang} gophers is heading for your garden!`:S.goph===1?'Something is tunnelling to your garden! Shoo it before it digs up a plant.':'A gopher is heading for your garden!');hud()}
 function gopherRun(){G.state='run';G.t=0;G.mood='scared';note(1300,.12,.08,'square');note(1700,.15,.07,'square',.09)}
 function shoo(){if(!G||G.state==='run')return;S.petals+=GOPHER.reward;gopherRun();puff(G.x,G.y-.3,'#96604a');toast(`Shoo! It dropped ${GOPHER.reward} petals.`+(S.goph===1?' Your workbench has ideas for keeping gophers out.':''));save();hud()}
@@ -60,11 +62,11 @@ function gophers(dt){
   if(!p){gopherRun();return}
   if(G.state==='travel'){const d=Math.hypot(bx-G.x,by-G.y),v=1.25*dt;if(Math.random()<dt*9)bits.push({x:G.x,y:G.y,vx:(Math.random()-.5)*2,vy:-2,t:.8,f:'#96604a'});
     if(d>v){G.x+=(bx-G.x)/d*v;G.y+=(by-G.y)/d*v;return}
-    G.x=bx;G.y=by;G.t=0;G.state='dig';const g=guardOf(G.i),n=PLANT[p.id].name;
+    G.x=bx;G.y=by;G.t=0;G.state='dig';const g=guardOf(G.i),n=callIt(p.u||p.id);
     if(g){G.up=1;gopherRun();if(g==='pin'){const h=half(G.i);S.pin[h]--;toast('The pinwheel scared a gopher away.'+(S.pin[h]?'':' It is worn out now. Mend it at the workbench.'))}else toast(g==='wire'?(keen()&&--S.wire[G.i]===0?`Gophers have chewed right through the wire under ${n}.`:`A gopher bonked its head on the wire under ${n}.`):'Chompsy snapped at a gopher and sent it packing!');save()}
     return}
   G.up=Math.min(1,G.up+dt*4);if(Math.random()<dt*7){bits.push({x:G.x+(Math.random()-.5)*.6,y:G.y-.2,vx:(Math.random()-.5)*4,vy:-3-Math.random()*2,t:1,f:'#83523f'});if(Math.hypot(P.x-G.x,P.y-G.y)<7)note(90+Math.random()*40,.06,.05,'sine')}
-  if(G.t>GOPHER.dig){S.plots[G.i]=null;S.hole[G.i]=p.id;S.bag[p.id]=(S.bag[p.id]||0)+1;sfx.no();toast(`A gopher dug up ${PLANT[p.id].name}! It is safe in your bag, but the bed needs filling in.`);G.up=0;G=null;save();hud()}}
+  if(G.t>GOPHER.dig){S.plots[G.i]=null;S.hole[G.i]=p.u?1:p.id;if(!p.u)S.bag[p.id]=(S.bag[p.id]||0)+1;sfx.no();toast(`A gopher dug up ${callIt(p.u||p.id)}! It is safe with you, but the bed needs filling in.`);G.up=0;G=null;save();hud()}}
 
 // ---------- the hired gardener ----------
 // Walks a fixed track round the beds, measured from the top of the front path: down, west below the beds,
@@ -76,11 +78,11 @@ function stopFor(i){const t=track(),b=World.plots[i],w=t[2][0];if(b.y===19)retur
 const wrenAt=()=>S.help?onTrack(wr.d):[HELPER.x,HELPER.y];
 // leave a pair alone while it could still make a plant you have never seen
 const newPair=i=>PLANTS.find(h=>h.from&&!S.seen[h.id]&&h.from.includes(getP(i).id)&&beside(i).some(j=>getP(j)&&getP(j).id!==getP(i).id&&h.from.includes(getP(j).id)));
-const promising=i=>!!newPair(i), leaveIt=i=>!!getP(i).keep||!!getP(i).gold||promising(i);
+const promising=i=>!!newPair(i), leaveIt=i=>!!getP(i).keep||!!getP(i).u||!!getP(i).gold||promising(i);
 let toldPair={};function tellPair(i){const h=newPair(i);if(!h||toldPair[h.id]||(g=>g.P.some((p,j)=>!p&&!g.hole[j]))(homeOf(i)))return;if(!h.from.every(f=>homeOf(i).P.some(p=>p&&p.id===f&&stageOf(p)===2)))return;toldPair[h.id]=1;toast(`${i<100?HELPER.name:handFor(i).name} is leaving ${PLANT[h.from[0]].name} and ${PLANT[h.from[1]].name} in bloom. Clear a bed, and something new may sprout there.`)}
 function jobFor(i){const p=getP(i);if(i<100&&S.hole[i])return 'fill';if(!p)return null;if(stageOf(p)===2){if(!leaveIt(i))return 'pick';if(playing&&!sheetOpen&&!M&&!B)tellPair(i);return null}return p.w<=0?'water':null}
 function nextJob(){if(wrenComes()&&G.state==='dig')return{i:G.i,k:'shoo'};if(S.rest)return null;let b=null,bd=1e9;S.plots.forEach((_,i)=>{const k=jobFor(i);if(!k)return;const d=Math.abs(stopFor(i)-wr.d)-(k==='fill'?8:0);if(d<bd){bd=d;b={i,k}}});return b}
-const wage=p=>bloomPay(p)-1;
+const wage=p=>{const n=bloomPay(p);return n-Math.ceil(n/3)};   // whoever picks keeps a third
 function pickFor(i,compost){const p=getP(i);S.petals+=wage(p);S.cut[p.id]=(S.cut[p.id]||0)+1;S.bloom[p.id]=1;p.g=0;p.f=compost?1:0}
 function doJob({i,k}){const p=S.plots[i],b=World.plots[i],fx=c=>{if(!M)puff(b.x+.5,b.y+.4,c)};
   if(k==='shoo'){if(G&&G.i===i&&G.state==='dig'){if(!G.asked)S.petals+=GOPHER.reward;gopherRun();toast(`${HELPER.name} shooed a gopher away.`)}}
@@ -125,7 +127,7 @@ function handsWork(dt){for(const h of HANDS){const o=hs[h.id];if(S.hands[h.id]!=
   const{i,k}=o.job;if(jobFor(i)===k){const p=getP(i);if(k==='pick')pickFor(i);else p.w=WATER_FOR;if(!M&&Math.hypot(b.x-P.x,b.y-P.y)<14)puff(b.x+.5,b.y+.4,k==='pick'?PLANT[p.id].a:'#7fd3e2');S.petals=Math.round(S.petals);dirtyBeds=true}
   o.job=null;o.t=0;o.wait=0}}
 let dirtyBeds=false;
-function talkHand(h){const on=S.hands[h.id],mine=h.lands.some(l=>S.land[l]);sheet(h.name,`<p>${on?(on===2?'Taking a break.':'All in hand here. Golden blooms and beds you marked are left for you.'):`I can look after ${h.place}: picking, watering, all of it. You pay once, and I keep one petal from each bloom.`}</p>${on?`<button id="rest" class="plain">${on===2?`Ask ${h.name} to start again`:`Ask ${h.name} to take a break`}</button>`:`<div class="tool"><ul><li class="${S.petals>=h.petals?'ok':''}">Petals ${Math.min(S.petals,h.petals)}/${h.petals}</li></ul>${mine?'':'<p>You will need some land first.</p>'}<button id="hire" class="go" ${mine&&S.petals>=h.petals?'':'disabled'}>Hire ${h.name}</button></div>`}`,()=>{
+function talkHand(h){const on=S.hands[h.id],mine=h.lands.some(l=>S.land[l]);sheet(h.name,`<p>${on?(on===2?'Taking a break.':'All in hand here. Your own plants, golden blooms and beds you marked are left for you.'):`I can look after ${h.place}: picking, watering, all of it. You pay once, and I keep a third of the petals I pick.`}</p>${on?`<button id="rest" class="plain">${on===2?`Ask ${h.name} to start again`:`Ask ${h.name} to take a break`}</button>`:`<div class="tool"><ul><li class="${S.petals>=h.petals?'ok':''}">Petals ${Math.min(S.petals,h.petals)}/${h.petals}</li></ul>${mine?'':'<p>You will need some land first.</p>'}<button id="hire" class="go" ${mine&&S.petals>=h.petals?'':'disabled'}>Hire ${h.name}</button></div>`}`,()=>{
   if($('hire'))$('hire').onclick=()=>{if(S.hands[h.id]||S.petals<h.petals)return;S.petals-=h.petals;S.hands[h.id]=1;sfx.win();save();hud();shut();toast(`${h.name} is getting to work.`)};
   if($('rest'))$('rest').onclick=()=>{S.hands[h.id]=on===2?1:2;hs[h.id].job=null;hs[h.id].path=[];save();shut();toast(on===2?`${h.name} is back at work.`:`${h.name} is taking a break.`)}})}
 function openLand(l){S.landSeen=1;const who=HANDS.find(h=>h.lands.includes(l.id));sheet(l.name,`<div class="tool"><h3>For sale</h3><p>${l.about}</p><ul><li>${l.beds.length} beds</li><li class="${S.petals>=l.petals?'ok':''}">Petals ${Math.min(S.petals,l.petals)}/${l.petals}</li></ul><button id="buy" class="go" ${S.petals>=l.petals?'':'disabled'}>Buy ${l.glass?'the greenhouse':l.name}</button></div><p>${who.name}, close by, can be hired to work it.</p>`,()=>$('buy').onclick=()=>{if(S.land[l.id]||S.petals<l.petals)return;S.petals-=l.petals;S.land[l.id]=Array(l.beds.length).fill(null);layLand(S.land);chunks.clear();for(const b of l.beds)puff(b.x+.5,b.y+.4,'#96604a');sfx.win();save();hud();shut();toast(`${l.glass?'The greenhouse':l.name} is yours! ${l.beds.length} beds, ready to plant.`)})}

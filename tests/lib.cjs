@@ -6,7 +6,7 @@ exports.start=async()=>{const server=http.createServer((q,r)=>{const f=path.join
   // open the game with a save already on the device; every page error counts as a failure
   const open=async({save,size=[384,750],begin=true}={})=>{const c=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block'}),p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(e.stack||e.message));p.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))p.errors.push(m.text())});
     if(save)await p.addInitScript(s=>{if(!localStorage.getItem('fernwhistle-players')){localStorage.setItem('fernwhistle-players',JSON.stringify({now:'',list:[{id:'',name:'Test'}]}));localStorage.setItem('fernwhistle-save',s)}},JSON.stringify(save));
-    await p.goto(url);await p.waitForFunction(()=>window.game,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);
+    await p.goto(url);await p.waitForFunction(()=>window.game,null,{timeout:6000}).catch(()=>{});await p.waitForTimeout(300);
     if(begin&&!p.errors.length){await p.click('#bPlay');if(!save){await p.fill('#svName','Test');await p.click('#svForm button')}await p.waitForTimeout(400)}return p};
   return{open,url,stop:async()=>{await browser.close();server.close()}}};
 exports.load=n=>{const s=JSON.parse(fs.readFileSync(path.join(__dirname,'saves',n+'.json')));s.t=Date.now();return s};

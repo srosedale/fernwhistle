@@ -9,6 +9,10 @@ const AREAS = {
   tide:   {name:'Tidepools', max:3, coast:1, where:'across the shallows east of Tidewick', tool:'waders'},
   cliffs: {name:'Lighthouse Cliffs', max:4, coast:1, where:'up the north road from Tidewick', tool:'ladder'},
   pale:   {name:'Greywater Isle', max:4, coast:1, where:'across the water south of Tidewick', tool:'fogbell'},
+  // above the clouds, reached by balloon in the fourth chapter (sky.js)
+  terrace:{name:'Kettle Terraces', max:4, sky:1, where:'on the west side of Cloudrest', tool:'balloon'},
+  frost:  {name:'Frostfern Slope', max:4, sky:1, where:'on the east side of Cloudrest', tool:'balloon'},
+  star:   {name:'Starfall Garden', max:4, sky:1, where:'up the steps north of Cloudrest', tool:'balloon'},
   garden: {name:'Grown in your garden', max:0}
 };
 
@@ -27,7 +31,8 @@ const HABITS = {
   sleepy:{name:'Sleepy', away:[2.4,4.4], warn:.42, look:[1.3,2],   fake:0,  tip:'It looks round rarely, but wakes with a start and stares.'},
   nosy:  {name:'Nosy',   away:[1.2,2.4], warn:.6,  look:[.8,1.3],  fake:.4, tip:'It rustles a lot, and does not always turn round.'}
 };
-const HABIT_OF = {dandelo:'nosy',pipdaisy:'dreamy',cloverly:'nosy',sunnybun:'dreamy',poppet:'sleepy',tuliptoe:'shy',buttoncap:'dreamy',fernling:'sleepy',brambury:'shy',lilypuff:'dreamy',chompsy:'nosy',cattalina:'sleepy',glimmercap:'shy',quartzel:'dreamy',moonbell:'shy',nodwink:'sleepy',puddlewink:'dreamy',wickley:'nosy',dunella:'nosy',thriftle:'shy',rollo:'nosy',anemily:'dreamy',kelpin:'dreamy',pearlpod:'shy',windlass:'dreamy',heatherby:'nosy',beaconbloom:'shy',foglet:'dreamy',foldwin:'nosy',blotchley:'shy'};
+const HABIT_OF = {dandelo:'nosy',pipdaisy:'dreamy',cloverly:'nosy',sunnybun:'dreamy',poppet:'sleepy',tuliptoe:'shy',buttoncap:'dreamy',fernling:'sleepy',brambury:'shy',lilypuff:'dreamy',chompsy:'nosy',cattalina:'sleepy',glimmercap:'shy',quartzel:'dreamy',moonbell:'shy',nodwink:'sleepy',puddlewink:'dreamy',wickley:'nosy',dunella:'nosy',thriftle:'shy',rollo:'nosy',anemily:'dreamy',kelpin:'dreamy',pearlpod:'shy',windlass:'dreamy',heatherby:'nosy',beaconbloom:'shy',foglet:'dreamy',foldwin:'nosy',blotchley:'shy',blossomine:'dreamy',melonie:'sleepy',gourdon:'sleepy',snowdrip:'shy',
+  kettleby:'dreamy',pepperling:'nosy',bambolo:'sleepy',edelfluff:'dreamy',conifer:'sleepy',icelette:'shy',cometta:'nosy',cloudkin:'dreamy',lanternelle:'shy'};
 // Sneaking. pace = how much of the way you cover each second; caught = how far it backs off when it sees you
 // move; grace = seconds you have to freeze once it has turned; rush = shorter warnings by rarity.
 const SNEAK = {
@@ -76,7 +81,25 @@ const PLANTS = [
   {id:'foglet',pal:'calm',name:'Foglet',area:'pale',isle:1,rare:1,fav:'hum',form:'fog',a:'#c9d8ea',b:'#f4f8fd',c:'#8fb8dc',l:'#7f9f9a',note:'Goes wherever the breeze goes, then pretends that was the plan.'},
   {id:'foldwin',pal:'steady',name:'Foldwin',area:'pale',isle:1,rare:1,fav:'shade',form:'fold',a:'#f3d9c4',b:'#fff8ee',c:'#f7c9b8',l:'#8fa98a',note:'Folded itself out of an old letter. Will not say who it was from.'},
   {id:'blotchley',pal:'sniff',name:'Blotchley',area:'pale',isle:1,rare:2,fav:'water',form:'blot',a:'#4d4a86',b:'#9d9be0',c:'#dcd9f6',l:'#6b8f8a',note:'Leaves a small mark on everything it loves.'},
-  {id:'prismelle',pal:'bonus',name:'Prismelle',area:'garden',isle:1,rare:3,fav:'water',form:'prism',a:'#ff8fb0',b:'#ffd84d',c:'#fffdf4',l:'#5fae7f',from:['foglet','sunnybun'],note:'Makes its own colours, and has plenty to spare.'}
+  {id:'prismelle',pal:'bonus',name:'Prismelle',area:'garden',isle:1,rare:3,fav:'water',form:'prism',a:'#ff8fb0',b:'#ffd84d',c:'#fffdf4',l:'#5fae7f',from:['foglet','sunnybun'],note:'Makes its own colours, and has plenty to spare.'},
+  // one for each season
+  {id:'blossomine',pal:'luck',name:'Blossomine',area:'lanes',isle:1,rare:2,fav:'hum',when:'spring',form:'cherry',a:'#ffb3cf',b:'#ffe4ee',c:'#fff4f0',l:'#7a5a4a',note:'Drops petals on purpose, for the applause.'},
+  {id:'melonie',pal:'water',name:'Melonie',area:'meadow',isle:1,rare:2,fav:'water',when:'summer',form:'melon',a:'#5fae5a',b:'#ff6f7a',c:'#ffe3dc',l:'#3f8a4a',note:'Mostly water, and a little bit of showing off.'},
+  {id:'gourdon',pal:'steady',name:'Gourdon',area:'woods',isle:1,rare:2,fav:'feed',when:'autumn',form:'gourd',a:'#ee8a35',b:'#ffc06a',c:'#ffe2b0',l:'#6f8f45',note:'Sits down in October and gets up in November.'},
+  {id:'snowdrip',pal:'light',name:'Snowdrip',area:'lanes',isle:1,rare:2,fav:'shade',when:'winter',form:'snowdrop',a:'#f4f9ff',b:'#bcd8f2',c:'#ffffff',l:'#6fa58f',note:'First one up in the new year. Tells everybody.'},
+  // Cloudrest, above the clouds
+  {id:'kettleby',pal:'calm',name:'Kettleby',area:'terrace',isle:1,rare:1,fav:'water',form:'kettle',a:'#d9826a',b:'#ffd9b8',c:'#fff1df',l:'#6aa06a',note:'Whistles when it is ready. It has not said ready for what.'},
+  {id:'pepperling',pal:'bonus',name:'Pepperling',area:'terrace',isle:1,rare:1,fav:'shade',form:'pepper',a:'#e8483f',b:'#ff9d5c',c:'#ffe0c4',l:'#4f9a4f',note:'Small temper, large opinions.'},
+  {id:'bambolo',pal:'speed',name:'Bambolo',area:'terrace',isle:1,rare:2,fav:'hum',form:'bamboo',a:'#7fbf6a',b:'#d5ec9f',c:'#f1f7d2',l:'#4a8f55',note:'Grew a whole foot while you were reading this.'},
+  {id:'edelfluff',pal:'sniff',name:'Edelfluff',area:'frost',isle:1,rare:1,fav:'hum',form:'edel',a:'#f3f1e6',b:'#dfe6d2',c:'#ffe28a',l:'#8fae8c',note:'Wears a wool coat indoors as well.'},
+  {id:'conifer',pal:'guard',name:'Pinecoat',area:'frost',isle:1,rare:1,fav:'feed',form:'cone',guard:1,a:'#9a6a4a',b:'#c99a6a',c:'#f2dcc0',l:'#4a8a6a',note:'Closes up when it rains, like a sensible person.'},
+  {id:'icelette',pal:'steady',name:'Icelette',area:'frost',isle:1,rare:2,fav:'shade',form:'ice',a:'#9fdcf2',b:'#e8fbff',c:'#ffffff',l:'#6fb0b8',note:'Tinkles when it laughs. Please do not make it laugh too hard.'},
+  {id:'cometta',pal:'speed',name:'Cometta',area:'star',isle:1,rare:1,fav:'hum',form:'comet',a:'#ffcf5c',b:'#8fa8ff',c:'#fff6d8',l:'#5a6fc0',note:'Always just arriving.'},
+  {id:'cloudkin',pal:'water',name:'Cloudkin',area:'star',isle:1,rare:2,fav:'water',form:'cloud',a:'#dfeafc',b:'#ffffff',c:'#ffe9f0',l:'#7fa8c8',note:'Rains a little when it is happy. Bring a hat.'},
+  {id:'lanternelle',pal:'light',name:'Lanternelle',area:'star',isle:1,rare:3,fav:'shade',when:'night',form:'lantern',a:'#ff9550',b:'#ffd98a',c:'#fff3cf',l:'#6f9a5a',note:'Leaves a light on, in case you are late home.'},
+  {id:'auroria',pal:'bonus',name:'Auroria',area:'garden',isle:1,rare:3,fav:'hum',form:'aurora',a:'#7fe0c0',b:'#b79bff',c:'#f4fff8',l:'#4a8fa0',from:['icelette','lanternelle'],note:'Waves its curtains at the whole sky.'},
+  {id:'solstella',pal:'luck',name:'Solstella',area:'garden',isle:1,rare:3,fav:'water',form:'solar',a:'#ffb52e',b:'#ff7a4a',c:'#fff3c0',l:'#5f9a5a',from:['sunnybun','cometta'],note:'Half sunflower, half shooting star, entirely late for breakfast.'},
+  {id:'teacosy',pal:'calm',name:'Teacosy',area:'garden',isle:1,rare:3,fav:'feed',form:'cosy',a:'#7a9fe0',b:'#ffd6e6',c:'#fff6e8',l:'#5fa070',from:['kettleby','cloverly'],note:'Keeps the pot warm, and the secret of who knitted it.'}
 ];
 const PLANT = Object.fromEntries(PLANTS.map(p=>[p.id,p]));
 
@@ -85,7 +108,7 @@ const PARTS = {
   wick:'Brass wick', handle:'Lantern handle', pipe:'Bent pipe', nozzle:'Spray nozzle', shard:'Gold shard',
   hat:'Floppy hat', coat:'Patched coat', broom:'Old broomstick',
   keyhalf:'Half a key', boot:'Rubber boot', strap:'Leather strap', rung:'Driftwood rung', line:'Ship line',
-  bell:'Silver bell piece'
+  bell:'Silver bell piece', silk:'Balloon silk', basket:'Wicker basket', burner:'Brass burner'
 };
 
 const TOOLS = [
@@ -99,7 +122,8 @@ const TOOLS = [
   {id:'key',    name:'Gate key',      need:{keyhalf:2},        petals:40, does:'Opens the old gate at the east end of Humming Meadow, on the road to Tidewick.'},
   {id:'waders', name:'Waders',        need:{boot:2,strap:1},   petals:80, flowers:{thriftle:3,dunella:3}, does:'Lets you walk through the shallows to the Tidepools.'},
   {id:'ladder', name:'Rope ladder',   need:{rung:3,line:1},    petals:120, flowers:{anemily:4,kelpin:4}, does:'Gets you up onto the Lighthouse Cliffs, north of Tidewick.'},
-  {id:'fogbell', name:'Fog bell', after:'ended2', need:{bell:3}, petals:150, flowers:{heatherby:4,windlass:4}, does:'Ring it on the beach south of Tidewick to call the fog off the sea.'}
+  {id:'fogbell', name:'Fog bell', after:'ended2', need:{bell:3}, petals:150, flowers:{heatherby:4,windlass:4}, does:'Ring it on the beach south of Tidewick to call the fog off the sea.'},
+  {id:'balloon', name:'Hot-air balloon', after:'ended3', need:{silk:2,basket:1,burner:1}, petals:1500, flowers:{foglet:6,windlass:6}, does:'Waits in Humming Meadow, ready to carry you above the clouds.'}
 ];
 
 // Loose parts lying about in the world, in tiles.
@@ -112,12 +136,12 @@ const FINDS = [
   ['keyhalf',33,10],['keyhalf',38,21],['boot',47,20],['boot',59,30],['rung',84,20],['rung',80,26],['rung',54,36]
 ];
 
-const IN = {lanes:'in Orchard Lanes', meadow:'in Humming Meadow', woods:'in Bramblewood', isle:'on Lily Isle', hollow:'in Moon Hollow', dunes:'in the Whistling Dunes', tide:'in the Tidepools', cliffs:'on the Lighthouse Cliffs', pale:'on Greywater Isle'};
+const IN = {lanes:'in Orchard Lanes', meadow:'in Humming Meadow', woods:'in Bramblewood', isle:'on Lily Isle', hollow:'in Moon Hollow', dunes:'in the Whistling Dunes', tide:'in the Tidepools', cliffs:'on the Lighthouse Cliffs', pale:'on Greywater Isle', terrace:'on the Kettle Terraces', frost:'on Frostfern Slope', star:'in Starfall Garden'};
 // Parts in a sentence, where adding "a" is not enough.
-const PART_SAY = {blade:'rusty blades', plank:'oak planks', keyhalf:'the two halves of a key', boot:'rubber boots', rung:'driftwood rungs', line:'some ship line'};
+const PART_SAY = {blade:'rusty blades', plank:'oak planks', keyhalf:'the two halves of a key', boot:'rubber boots', rung:'driftwood rungs', line:'some ship line', silk:'some balloon silk'};
 // Where to look for each loose part, for the story page.
 const PART_AT = {blade:'in Orchard Lanes and Humming Meadow', plank:'in Bramblewood', glass:'on Lily Isle', wick:'on Lily Isle',
-  keyhalf:'on Lily Isle and in Moon Hollow', boot:'around Tidewick', rung:'by the sea'};
+  keyhalf:'on Lily Isle and in Moon Hollow', boot:'around Tidewick', rung:'by the sea', silk:'in the Whistling Dunes and on Greywater Isle', basket:'in Bramblewood', burner:'on the Lighthouse Cliffs'};
 // The story, step by step. A step with a tool needs it built and used at its gate; one with a plant needs it found.
 const STORY = [
   {name:'The flower that rings', about:'Somewhere past the brambles grows a flower that rings when the moon rises.', steps:[
@@ -138,7 +162,15 @@ const STORY = [
     {id:'vesper', name:'Face whoever is behind it', why:'Somebody lives on Greywater Isle, in the house with the grey roof. Bring your best team.'},
     {id:'foglet', plant:'foglet', name:'Catch a Foglet', why:'Sun shining through mist makes a rainbow. The mist grows here, on Greywater Isle.'},
     {id:'prism', name:'Grow a flower with colours of its own', why:'Put a Foglet and a Sunnybun side by side in your garden, both in bloom, and keep one bed empty for the sprout.'},
-    {id:'colour', name:'Take the Prismelle to Vesper', why:'It has more than enough colour for one small island.'}]}
+    {id:'colour', name:'Take the Prismelle to Vesper', why:'It has more than enough colour for one small island.'}]},
+  {name:'The garden above the clouds', about:'A paper lantern has drifted down out of the sky, with a note tied to it: our tree has stopped flowering. Can anybody hear us?', steps:[
+    {id:'sky', tool:'balloon', name:'Fly up to Cloudrest', why:'Nothing but a balloon goes that high. The pieces have been lying about for years.'},
+    {id:'alba', name:'Find whoever sent the lantern', why:'Somebody up in Cloudrest wrote that note.'},
+    {id:'hearts', name:'Raise three plants that trust you', why:'The Heart Tree only stirs for plants that are truly loved. Three of yours need three hearts each. Water them, pick their blooms, walk with them and battle beside them.'},
+    {id:'cup', name:'Win the Cloud Cup', why:'Rook, Nim and Alba look after the tree, and want to see your plants in action first.'},
+    {id:'lanternelle', plant:'lanternelle', name:'Find the Lanternelle', why:'It leaves a light on in Starfall Garden, but only at night.'},
+    {id:'aurora', name:'Grow the northern lights', why:'Put a Lanternelle and an Icelette side by side in your garden, both in bloom, and keep one bed empty for the sprout.'},
+    {id:'tree', name:'Take the Auroria to the Heart Tree', why:'The whole village is holding its breath.'}]}
 ];
 
 const FOLK = [
@@ -210,7 +242,7 @@ const GOPHER = {
 const HELPER = {
   name:'Wren', x:19.5, y:20.6, hat:'#4fa35c', coat:'#ffd98a', skin:'#d9a07a', hair:'#3a2430',
   steps:[
-    {petals:25, name:'Picking and watering', job:'Picks petals from every bloom, keeping one from each as wages. Also waters dry beds, fills in holes, and shoos a gopher when you ask.'},
+    {petals:25, name:'Picking and watering', job:'Picks petals from every seedling in bloom, and keeps a third as wages. Your own plants are left for you. Also waters dry beds, fills in holes, and shoos a gopher when you ask.'},
     {petals:40, name:'Compost and quick boots', job:'Works much faster, and composts every plant after picking it so it blooms again in two thirds of the time.'},
     {petals:60, name:'Deliveries and gopher watch', job:'Takes cut flowers to anyone on the orders board who wants them. Also shoos gophers without being asked, and replants what they dig up.'}],
   walk:2.2, work:1.5,            // tiles per second, seconds per job
@@ -233,7 +265,7 @@ const PALS = {
 // One full day in seconds, and where each part of it starts (as a fraction).
 const DAY = {long:480, dusk:.55, night:.68, dawn:.92};
 const RAIN = {dry:[150,260], wet:[75,110]};
-const WHEN = {night:'at night', dusk:'at dusk and at night', rain:'while it is raining'};
+const WHEN = {night:'at night', dusk:'at dusk and at night', rain:'while it is raining', spring:'in spring', summer:'in summer', autumn:'in autumn', winter:'in winter'};
 const SEED = [0,10,25,120];   // price of a seedling: common, uncommon, rare
 const HATS = [
   {id:'straw', name:'Straw hat',   petals:0,  hat:'#ffd75e',band:'#ef4f56'},
@@ -271,7 +303,7 @@ const LAND = [
   {id:'glass', name:'Greenhouse',  base:300, x:27, cols:4, petals:900,  glass:1, about:'Sixteen beds under glass. Rare and uncommon plants grow at full speed in here, and gophers cannot get in.'},
   {id:'shore', name:'Seaview Field',base:400,x:50, cols:4, petals:700,  about:'Sixteen beds with a view of the water. Gophers do not like sand.'}
 ];
-// People who look after bought land. Paid once, then one petal from each bloom.
+// People who look after bought land. Paid once, then a third of the petals they pick.
 const HANDS = [
   {id:'tansy', name:'Tansy', x:22.9, y:43.5, petals:300, lands:['field','acre','glass'], place:'the three fields south of Humming Meadow', hat:'#e08a1e', coat:'#8fb7e8', skin:'#8a5a3c', hair:'#2f1c22'},
   {id:'kit',   name:'Kit',   x:47,   y:41.8, petals:200, lands:['shore'], place:'Seaview Field', hat:'#2f8f9d', coat:'#ffd0a8', skin:'#f0c39a', hair:'#b5532f'}

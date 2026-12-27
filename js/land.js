@@ -2,13 +2,13 @@
 const FENCE_Y=42, LAND_ROWS=[44,45,47,48];
 {
   const {ground,solid,patch,objs,at,block,put,rect}=World;
-  rect(ground,W0,H0,14,H-H0,SAND); rect(ground,58,H0,30,H-H0,WATER); rect(solid,58,H0,30,H-H0,1);
+  rect(ground,W0,H0,14,H1-H0,SAND); rect(ground,58,H0,30,H1-H0,WATER); rect(solid,58,H0,30,H1-H0,1);
   // open the way south, clearing any tree that stands on it
   const clear=(x,y,w,h)=>{rect(solid,x,y,w,h,0);rect(patch,x,y,w,h,null);rect(ground,x,y,w,h,PATH);
     for(let i=objs.length;i--;){const o=objs[i],tx=Math.floor(o.x),ty=Math.floor(o.y);if(tx>=x&&tx<x+w&&ty>=y&&ty<y+h&&o.kind!=='lamp')objs.splice(i,1)}};
   clear(21,37,2,5); clear(5,40,34,2); clear(50,34,2,8); clear(49,40,6,2);
   rect(ground,33,42,2,5,PATH); rect(ground,35,45,4,2,PATH);
-  for(let y=H0;y<H;y++)for(let x=0;x<58;x++)if(y>=H-2||x<2||(x>=W0-2&&x<W0+2))block(x>=W0+2?'palm':'tree',x,y);
+  for(let y=H0;y<H1;y++)for(let x=0;x<58;x++)if(y>=H1-2||x<2||(x>=W0-2&&x<W0+2))block(x>=W0+2?'palm':'tree',x,y);
   rect(solid,35,42,4,3,1); put('house',37,44.95,{roof:'#c9574f',wall:'#fff0d2',sign:'Kitchen'});
   for(const [x,y] of [[24,42],[40,46],[47,48]])put('lamp',x+.5,y+.7);
   put('pots',34.4,48.3); solid[at(34,48)]=1; for(const [x,y] of [[36,49],[40,49],[23,49],[56,48]])block(x>W0?'palm':'tree',x,y);

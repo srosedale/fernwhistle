@@ -46,7 +46,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),w=p/s+org;
   const api={coarse:false,PAPER,wash,put,clear,onClear:f=>later.push(f),get on(){return !!gl},get kept(){return kept.size}};return api})();
 
 // ---- the painted view behind battles and meetings: sky, hills, trees and a flowery lawn ----
-const TREES={lanes:'tree',meadow:'tree',woods:'pine',isle:'willow',hollow:'crystal',dunes:'palm',tide:'palm',cliffs:'pine',pale:'snag'}, views=new Map();
+const TREES={lanes:'tree',meadow:'tree',woods:'pine',isle:'willow',hollow:'crystal',dunes:'palm',tide:'palm',cliffs:'pine',pale:'snag',terrace:'pine',frost:'snowpine',star:'crystal'}, views=new Map();
 Paint.onClear(()=>views.clear());
 function backdrop(c,area,[s1,s2,g1,g2],w,h,mid){const d=c.getTransform().a;mid=Math.round(mid/16)*16;const key=[area,s1,g1,w,h,mid,d].join();let v=views.get(key);
   if(!v){v=document.createElement('canvas');v.width=w*d;v.height=h*d;const g=v.getContext('2d');g.setTransform(d,0,0,d,0,0);const r=(i,k)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)},cave=area==='hollow',ash=area==='pale'&&!World.bright,lawn=cave||ash?g1:mix(g1,.38,'#eee9a4'),far=mix(g2,.45,s2),near=mix(g2,.18,s2);
@@ -63,18 +63,18 @@ function backdrop(c,area,[s1,s2,g1,g2],w,h,mid){const d=c.getTransform().a;mid=M
 const patch=(c,area,x,y,k,hot)=>{c.save();c.translate(x,y);c.scale(k,k);Paint.put(c,'patch'+area+!!hot,[92,34,92,38],g=>{const cave=area==='hollow',ash=area==='pale'&&!World.bright;ell(g,0,4,80,23,cave?'#6d64ae':hot?'#f8e08c':ash?'#e6e2ea':'#f1dcae');g.globalAlpha=.4;ell(g,24,9,40,11,cave?'#544c96':ash?'#c4bfca':'#dcb083');g.globalAlpha=1;for(let i=0;i<30;i++){const a=i/30*TAU,X=Math.cos(a)*81,Y=4+Math.sin(a)*24;line(g,cave?'#8f86cc':ash?'#a5a0ac':['#79ae62','#97bd62','#5f9f70'][i%3],2,`M${X-3} ${Y+3}q-1-6-3-9M${X+1} ${Y+3}q0-8 1-12M${X+4} ${Y+3}q1-6 4-8`)}});c.restore()};
 
 // ---- the world's objects ----
-const ROOMY={house:[106,186,116,22],fountain:[64,100,72,26],anchor:[62,116,70,24],boat:[76,104,82,18],lighthouse:[64,276,86,20],palm:[44,102,54,16],arch:[44,104,46,14],tree:[46,96,58,18],willow:[46,96,58,18],snag:[46,96,58,18],pine:[40,102,48,16]};
-for(const k in OBJ){const flat=OBJ[k];OBJ[k]=(c,o={})=>{const q=Math.floor((o.v||0)*12);Paint.put(c,'o'+k+q+(k==='snag'&&World.bright?'b':'')+(o.area||'')+(o.sign||'')+(o.roof||''),ROOMY[k]||[42,96,50,18],g=>flat(g,o))}}
+const ROOMY={house:[106,186,116,22],fountain:[64,100,72,26],anchor:[62,116,70,24],boat:[76,104,82,18],lighthouse:[64,276,86,20],palm:[44,102,54,16],arch:[44,104,46,14],tree:[46,96,58,18],willow:[46,96,58,18],snag:[46,96,58,18],pine:[40,102,48,16],snowpine:[40,102,48,16],heart:[112,246,122,28],balloon:[70,214,74,16],stand:[84,136,90,24],mill:[90,190,96,22],vault:[60,100,72,20],dome:[62,136,78,22],gilt:[62,160,66,20],cart:[56,96,72,18],dock:[46,72,74,20],spring:[54,80,54,22],bunting:[52,84,52,10]};
+for(const k in OBJ){const flat=OBJ[k];OBJ[k]=(c,o={})=>{const q=Math.floor((o.v||0)*12);Paint.put(c,'o'+k+q+(k==='snag'&&World.bright||k==='heart'&&World.heart?'b':'')+(k==='tree'?World.season||'':'')+(o.spin??'')+(o.area||'')+(o.sign||'')+(o.roof||''),ROOMY[k]||[42,96,50,18],g=>flat(g,o))}}
 {const w=wallArt;wallArt=(c,v,glass,front)=>glass?w(c,v,glass,front):Paint.put(c,'wall'+v,[30,56,30,8],g=>w(g,v,glass,front));
  const s=saleArt;saleArt=c=>Paint.put(c,'sale',[38,64,38,10],s);const a=gateArt;gateArt=c=>Paint.put(c,'gate',[30,64,30,8],a);
  const h=drawHole;drawHole=c=>Paint.put(c,'hole',[4,4,54,54],h);const m=mound;mound=(c,w=20)=>Paint.put(c,'mound'+Math.round(w),[32,20,34,12],g=>m(g,Math.round(w)))}
 
 // ---- plants: painted once per pose; the sway is added when they are stamped ----
-const SWAYS=new Set(['bell','wick','roll','anem','kelp','wind','gale','fog']), PLANTBOX=[62,122,66,22], BIGBOX=[86,150,86,30], GRANDBOX=[108,184,108,36];
+const SWAYS=new Set(['snowdrop','kettle','comet','cloud','lantern','aurora','bell','wick','roll','anem','kelp','wind','gale','fog']), PLANTBOX=[62,122,66,22], BIGBOX=[86,150,86,30], GRANDBOX=[108,184,108,36];
 {const flat=drawPlant;drawPlant=function(c,id,o={}){if(!Paint.on)return flat(c,id,o);
-  const t=o.t||0,st=o.stage??2,f=st===2?o.form||0:0,mood=o.mood||(st===2?'happy':'calm'),blink=st&&t%4>3.8?1:0,sway=st&&SWAYS.has(PLANT[id].form)?Math.round(Math.sin(t*2)*4):0,gold=o.gold?1:0,fade=o.fade?1:0;
+  const t=o.t||0,st=o.stage??2,f=st===2?o.form||0:0,mood=o.mood||(st===2?'happy':'calm'),blink=st&&t%4>3.8?1:0,sway=st&&SWAYS.has(PLANT[id].form)?Math.round(Math.sin(t*2)*4):0,gold=o.gold?1:0,fade=o.fade?1:0,hue=o.hue||'';
   c.save();const sq=Math.sin(t*3)*.022;c.scale(1-sq,1+sq);c.rotate(Math.sin(t*1.7)*.03);
-  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}${fade?'f':''}`,[PLANTBOX,BIGBOX,GRANDBOX][f],g=>flat(g,id,{stage:st,form:f,mood,gold,fade,still:1,blink,sway:sway/4}));
+  Paint.put(c,`p${id}${st}${f}${mood}${blink}${sway}${gold}${fade?'f':''}${hue}`,[PLANTBOX,BIGBOX,GRANDBOX][f],g=>flat(g,id,{stage:st,form:f,mood,gold,fade,hue,still:1,blink,sway:sway/4}));
   if(f)orbit(c,f,t);if(gold&&st)twinkle(c,t);c.restore()}}
 // ---- people: eight steps to a stride ----
 {const flat=drawPerson;drawPerson=function(c,o){if(!Paint.on)return flat(c,o);const q=((Math.round(o.step/TAU*8)%8)+8)%8;

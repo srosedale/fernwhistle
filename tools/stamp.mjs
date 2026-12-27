@@ -2,9 +2,12 @@
 // Lists the game's files in sw.js with a version made from their contents. Phones fetch a new
 // version when sw.js changes, so a publish without this step never reaches them.
 import{readdirSync,readFileSync,writeFileSync}from'node:fs';import{createHash}from'node:crypto';import{fileURLToPath}from'node:url';
+const NAME='2.0';   // the number players see in Settings, before a few letters of the contents
 const root=fileURLToPath(new URL('..',import.meta.url)),files=['index.html','manifest.webmanifest'];
-for(const d of['css','fonts','icons','js'])for(const f of readdirSync(root+d).sort())if(!f.startsWith('.'))files.push(d+'/'+f);
+for(const d of['css','fonts','icons','js'])for(const f of readdirSync(root+d).sort())if(!f.startsWith('.')&&f!=='version.js')files.push(d+'/'+f);
+files.push('js/version.js');writeFileSync(root+'js/version.js','');
 const h=createHash('sha256');for(const f of files)h.update(f).update(readFileSync(root+f));const v=h.digest('hex').slice(0,12);
+writeFileSync(root+'js/version.js',`// Made by tools/stamp.mjs.\nconst VERSION_='${NAME} (${v.slice(0,4)})';\n`);
 writeFileSync(root+'sw.js',`// Made by tools/stamp.mjs. Do not edit by hand.
 const VERSION='${v}', CACHE='fernwhistle-'+VERSION;
 const FILES=${JSON.stringify(files)};
