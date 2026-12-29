@@ -28,10 +28,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: ios/shots }
-  testflight:
+  # Quick and on Linux, so a missing key or app page shows up without waiting for a Mac.
+  apple:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +42,17 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: node apple.mjs prepare
+      - uses: actions/upload-artifact@v4
+        with: { name: export-options, path: ios/ExportOptions.plist }
+  testflight:
+    needs: apple
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: export-options, path: ios }
       - run: brew install xcodegen
       - run: node web.mjs && xcodegen
       # Signing happens at the upload step, with a certificate Apple keeps, so none is stored here.
