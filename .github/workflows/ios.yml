@@ -1,21 +1,25 @@
 name: iPhone app
-# Every change is built and tried in a simulated iPhone. "Run workflow" on main also sends a build to TestFlight.
+# Every change is built and tried in a simulated iPhone. "Run workflow" does the same, or sends a build to TestFlight.
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      send: { description: Send a build to TestFlight, type: boolean, default: true }
+      mac: { description: "Which kind of Mac, for when one kind is busy", type: choice, default: macos-26, options: [macos-26, macos-26-intel, macos-15] }
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.mac }}-${{ inputs.send }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   try:
-    if: github.event_name == 'pull_request'
-    runs-on: macos-26
+    if: ${{ !inputs.send }}
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 40
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: brew install xcodegen
       - run: node web.mjs && xcodegen
       - name: Build and play in a simulated iPhone
@@ -30,7 +34,7 @@ jobs:
         with: { name: screenshots, path: ios/shots }
   # Quick and on Linux, so a missing key or app page shows up without waiting for a Mac.
   apple:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: ${{ inputs.send }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults: { run: { working-directory: ios } }
@@ -46,13 +50,14 @@ jobs:
         with: { name: export-options, path: ios/ExportOptions.plist }
   testflight:
     needs: apple
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 40
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: export-options, path: ios }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: brew install xcodegen
       - run: node web.mjs && xcodegen
       # Signing happens at the upload step, with a certificate Apple keeps, so none is stored here.
