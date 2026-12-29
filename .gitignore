@@ -1,0 +1,6 @@
+ios/web/
+ios/*.xcodeproj/
+ios/App/Info.plist
+ios/ExportOptions.plist
+ios/out*
+ios/shots/

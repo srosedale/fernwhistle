@@ -1,0 +1,52 @@
+# Turned into an Xcode project by XcodeGen: cd ios && node web.mjs && xcodegen
+name: Fernwhistle
+options:
+  bundleIdPrefix: com.fernwhistle
+  deploymentTarget: { iOS: "16.4" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Fernwhistle:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - { path: web, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fernwhistle.game
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Fernwhistle
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.games
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: Sky }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Fernwhistle }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fernwhistle.game.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Fernwhistle:
+    build: { targets: { Fernwhistle: all, UITests: [test] } }
+    test: { targets: [UITests] }
+    archive: { config: Release }

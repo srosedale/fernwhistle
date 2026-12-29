@@ -1,0 +1,72 @@
+name: iPhone app
+# Every change is built and tried in a simulated iPhone. "Run workflow" on main also sends a build to TestFlight.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  try:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: node web.mjs && xcodegen
+      - name: Build and play in a simulated iPhone
+        run: |
+          set -o pipefail
+          xcodebuild test -project Fernwhistle.xcodeproj -scheme Fernwhistle -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath out.xcresult | grep -vE '^    ' | tail -150
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path out.xcresult --output-path shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: ios/shots }
+  # Quick and on Linux, so a missing key or app page shows up without waiting for a Mac.
+  apple:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check in with App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node apple.mjs prepare
+      - uses: actions/upload-artifact@v4
+        with: { name: export-options, path: ios/ExportOptions.plist }
+  testflight:
+    needs: apple
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: export-options, path: ios }
+      - run: brew install xcodegen
+      - run: node web.mjs && xcodegen
+      # Signing happens at the upload step, with a certificate Apple keeps, so none is stored here.
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Fernwhistle.xcodeproj -scheme Fernwhistle -destination 'generic/platform=iOS' -archivePath out.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO | tail -40
+      - name: Sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          key="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+          xcodebuild -exportArchive -archivePath out.xcarchive -exportPath out -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"

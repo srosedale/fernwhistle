@@ -46,7 +46,7 @@ async function move(){hooks.save();const garden=hooks.garden(),code=await write(
 function label(){const b=$('bWho');if(!web||!me())return;b.hidden=false;b.textContent='Playing as '+me().name+' · Change'}
 function ready(h){hooks=h;label();$('bWho').onclick=players;if(!web)return;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  $('install').hidden=!ios||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;navigator.storage?.persist?.().catch(()=>{})}
+  $('install').hidden=!ios||!!window.fernApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;navigator.storage?.persist?.().catch(()=>{})}
 const ask=then=>web&&!me()?name(then):then();
 return{web,key,ready,ask,players,move,read,write,open,name:()=>me()?.name||'',get locked(){return locked}}
 })();
