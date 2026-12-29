@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('fs'),L=require('../../tests/l
   await Promise.all([
     go('1-town',()=>{game.P.x=14;game.P.y=21},4500),
     go('2-meet',()=>game.meetNow(PLANTS[9].id),2500),
-    go('3-battle',()=>game.wildFight({id:PLANTS[9].id,area:'isle',g:{}}),4500),
+    go('3-battle',()=>{game.wildFight({id:PLANTS[9].id,area:'isle',g:{}});setTimeout(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Start the battle').click(),500)},7000),
     go('4-team',()=>openTeam(),1500),
     go('5-guide',()=>document.getElementById('bGuide').click(),1500),
     go('6-quiet-garden',null,2500)]);
