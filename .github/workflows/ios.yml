@@ -26,13 +26,23 @@ jobs:
           echo "090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef  $RUNNER_TEMP/x.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - run: node web.mjs && xcodegen
-      - name: Build and play in a simulated iPhone
+      - name: Start a simulated iPhone
+        run: |
+          xcrun simctl list devices available
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name == "iPhone 17")] | last | .udid')
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+      - name: Build and play in it
         run: |
           set -o pipefail
-          xcodebuild test -project Fernwhistle.xcodeproj -scheme Fernwhistle -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath out.xcresult | grep -vE '^    ' | tail -150
+          xcodebuild test -project Fernwhistle.xcodeproj -scheme Fernwhistle -destination "platform=iOS Simulator,id=$PHONE" -destination-timeout 180 -resultBundlePath out.xcresult | grep -vE '^    ' | tail -150
       - name: Collect screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path out.xcresult --output-path shots
+      - name: Small copies in the log, for a quick look
+        if: always()
+        run: |
+          for f in shots/*.png; do sips -Z 700 -s format jpeg -s formatOptions 45 "$f" --out "$RUNNER_TEMP/s.jpg" > /dev/null; echo "SHOT $(basename "$f") $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"; done; cat shots/manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: ios/shots }
